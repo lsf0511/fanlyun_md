@@ -1,0 +1,34 @@
+<!-- @dsCard group="Type" -->
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><link rel="stylesheet" href="../colors_and_type.css" />
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:var(--font-sans);background:var(--surface);color:var(--fg-1);padding:18px 20px}
+  .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .sw{border:1px solid var(--border);border-radius:8px;overflow:hidden;width:104px}
+  .sw .c{height:46px}.sw .m{padding:5px 8px;font-size:11px;color:var(--fg-2)}.sw .m b{display:block;color:var(--fg-1)}.sw .m code{font-family:var(--font-mono);font-size:10px;color:var(--fg-3)}
+  .tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:6px;font-size:12.5px;font-weight:500}
+  .tag .dot{width:6px;height:6px;border-radius:50%}
+  .tag.blue{color:var(--blue);background:var(--blue-bg)}.tag.blue .dot{background:var(--blue)}
+  .tag.green{color:var(--green);background:var(--green-bg)}.tag.green .dot{background:var(--green)}
+  .tag.red{color:var(--red);background:var(--red-bg)}.tag.red .dot{background:var(--red)}
+  .tag.orange{color:var(--primary-strong);background:var(--orange-100)}.tag.orange .dot{background:var(--primary)}
+  .tag.purple{color:var(--purple);background:var(--purple-bg)}.tag.purple .dot{background:var(--purple)}
+  .tag.yellow{color:var(--yellow);background:var(--yellow-bg)}.tag.yellow .dot{background:var(--yellow)}
+  .tag.gray{color:var(--fg-2);background:var(--gray-bg)}.tag.gray .dot{background:var(--fg-3)}
+  .btn{height:34px;border-radius:6px;padding:0 14px;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--fg-1);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.outline{border-color:var(--primary);color:var(--primary-strong)}
+  .btn.ghost{color:var(--fg-2)}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .field{height:34px;border:1px solid var(--border);border-radius:6px;background:var(--surface-sunken);display:inline-flex;align-items:center;padding:0 11px;font-size:13px;color:var(--fg-3);min-width:150px}
+  .field.focus{border-color:var(--primary);box-shadow:var(--focus-ring);background:#fff;color:var(--fg-1)}
+  .field.err{border-color:var(--red);box-shadow:0 0 0 3px var(--red-bg);background:#fff}
+  .act{height:28px;padding:0 11px;font-size:12.5px;font-weight:600;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--fg-1);cursor:pointer}
+  .act.go{background:var(--orange-100);border-color:transparent;color:var(--primary-strong)}
+  .act.danger{background:var(--red-bg);border-color:transparent;color:var(--red)}
+  .ops a{padding:0 9px;border-right:1px solid var(--border);font-size:13px;font-weight:500;color:var(--fg-2);text-decoration:none}
+  .ops a:first-child{padding-left:0}.ops a:last-child{border-right:none}
+  .lbl{font-size:11.5px;color:var(--fg-3);margin-bottom:7px}
+</style></head><body><div class="lbl">数字 / 金额 / 编号 — IBM Plex Sans 等宽数字（tabular-nums）</div>
+  <div class="ds-num" style="font-size:27px;font-weight:600">¥1,345,092.03</div>
+  <div class="ds-num" style="font-size:15px;color:var(--fg-2);margin-top:6px">YD24052904 · 60 件 · 5.4t · 05-28 19:30</div>
+  <div class="ds-code" style="margin-top:8px;color:var(--fg-3)">IBM Plex Mono · KY4001031470658</div></body></html>

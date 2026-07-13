@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>贩厘云 TMS · 整站设计规范手册</title>
+<link rel="stylesheet" href="colors_and_type.css" />
+<link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+
+<header class="gd-top">
+  <span class="logo">厘</span>
+  <span class="name">贩厘云 TMS<span>整站设计规范手册</span></span>
+  <span class="sp"></span>
+  <span class="ver">v1.0 · A 清爽专业 · 2026.06</span>
+  <a class="kit" href="TMS 设计方向.html">打开 UI 套件 →</a>
+</header>
+
+<div class="gd-wrap">
+  <nav class="gd-toc" id="toc">
+    <div class="grp">基础 Foundations</div>
+    <a href="#brand">品牌与设计原则</a>
+    <a href="#color">色彩系统</a>
+    <a href="#type">字体排印</a>
+    <a href="#space">间距 · 圆角 · 阴影</a>
+    <a href="#layout">布局与栅格</a>
+    <a href="#icon">图标</a>
+    <a href="#motion">动效</a>
+    <div class="grp">基础组件 Components</div>
+    <a href="#buttons">按钮</a>
+    <a href="#inputs">输入 · 下拉 · 日期</a>
+    <a href="#choice">勾选 · 单选 · 开关</a>
+    <a href="#tabs">标签页 Tabs</a>
+    <a href="#tags">标签 · 状态</a>
+    <a href="#overlay">弹窗 · 抽屉 · 提示</a>
+    <a href="#misc">分页 · 面包屑 · 空状态</a>
+    <div class="grp">业务组件 Patterns</div>
+    <a href="#status-sys">状态体系</a>
+    <a href="#actions">下一步动作 · 操作列</a>
+    <a href="#timeline">节点轨迹</a>
+    <a href="#kpi">概览卡片</a>
+    <div class="grp">页面与体验</div>
+    <a href="#table">表格规范</a>
+    <a href="#form">表单规范</a>
+    <a href="#templates">页面模板</a>
+    <a href="#h5">移动端 H5</a>
+    <a href="#voice">文案与语气</a>
+    <a href="#a11y">可访问性</a>
+    <div class="grp">参考</div>
+    <a href="#donts">设计禁忌</a>
+    <a href="#tokens">Token 速查（前端）</a>
+  </nav>
+
+  <main class="gd-main">
+
+    <div class="gd-hero">
+      <div class="eyebrow">Design System · A 清爽专业</div>
+      <h1>贩厘云 TMS<br/>整站设计规范</h1>
+      <p>面向物流运输管理（TMS）后台的统一设计语言。服务于开单员、客服、调度、仓管、财务与管理者——一切设计为「看得清、点得到、学得快、不出错」而生。专业、可靠、清爽，带一点轻科技感。</p>
+      <div class="meta">
+        <div class="m"><div class="k">主色</div><div class="v">暖橙 #E0601E</div></div>
+        <div class="m"><div class="k">字体</div><div class="v">Noto Sans SC · IBM Plex</div></div>
+        <div class="m"><div class="k">气质</div><div class="v">高密度 · 操作显性</div></div>
+        <div class="m"><div class="k">版本</div><div class="v">v1.0</div></div>
+      </div>
+    </div>
+
+    <!-- 1 品牌与原则 -->
+    <section class="gd-sec" id="brand">
+      <div class="num">01 — FOUNDATIONS</div>
+      <h2>品牌与设计原则</h2>
+      <p class="lead">贩厘云是物流 TMS 后台工具，不是官网，也不是营销页。设计的第一性原则是「高效完成工作、不犯错」。柔性体现在圆角、暖中性与语气，而非花哨动效或重渐变。</p>
+      <ul class="gd-list">
+        <li><b>操作显性</b>　核心操作与「下一步动作」必须是带文字的常驻按钮；不藏 hover、不靠右键、不用纯图标。</li>
+        <li><b>高信息密度</b>　一屏尽量多信息，但靠对齐、留白、分组、字重建立层级，密而不乱。</li>
+        <li><b>低学习成本</b>　同类元素全局一致；状态颜色统一；术语贴近业务（运单 / 批次 / 回单 / 调度）。</li>
+        <li><b>状态驱动</b>　每条运单都有明确状态与「此刻该做什么」，界面替用户判断下一步。</li>
+        <li><b>专业可靠、不炫酷</b>　克制的橙 + 暖中性 + 细边分层；橙色只给品牌识别与关键动作。</li>
+        <li><b>数据可信</b>　金额 / 数量 / 编号用等宽数字、右对齐，便于比对核账。</li>
+      </ul>
+      <div class="callout"><b>一条总纲：</b>当「好看」与「高效」冲突时，永远选高效。后台的美来自秩序、一致与克制，而不是装饰。</div>
+    </section>
+
+    <!-- 2 色彩 -->
+    <section class="gd-sec" id="color">
+      <div class="num">02 — FOUNDATIONS</div>
+      <h2>色彩系统</h2>
+      <p class="lead">暖橙主色 + 暖中性灰白 + 六类语义色。语义色一律「浅底深字 + 圆点」的标签形态，不用高饱和实底块。</p>
+
+      <h3 class="gd-h3">主色 · 暖橙 Scale</h3>
+      <div class="demo"><div class="stage col"><div class="sw-grid">
+        <div class="sw"><div class="c" style="background:var(--orange-50)"></div><div class="m"><b>50</b><code>#FDF3EC</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-100)"></div><div class="m"><b>100 浅底</b><code>#FBEADF</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-200)"></div><div class="m"><b>200</b><code>#F7D2B8</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-300)"></div><div class="m"><b>300</b><code>#F2B68C</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-400)"></div><div class="m"><b>400</b><code>#EC8E55</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-500)"></div><div class="m"><b>500 主色</b><code>#E0601E</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-600)"></div><div class="m"><b>600 字/hover</b><code>#C8500F</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-800)"></div><div class="m"><b>800</b><code>#87370D</code></div></div>
+      </div></div><div class="cap"><b>用法：</b>主按钮填充 500 压白字；浅底上的橙字用 600 保证对比度；100 作选中行 / 标签底 / 微晕。一屏只给关键动作上橙，避免色彩通胀。</div></div>
+
+      <h3 class="gd-h3">中性 · 暖灰白</h3>
+      <div class="demo"><div class="stage col"><div class="sw-grid">
+        <div class="sw"><div class="c" style="background:#fff;border-bottom:1px solid var(--border)"></div><div class="m"><b>0 卡片</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-25)"></div><div class="m"><b>25 输入底</b><code>#FBFBFC</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-50)"></div><div class="m"><b>50 页底</b><code>#F4F5F6</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-100)"></div><div class="m"><b>100 分隔</b><code>#EEF0F1</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-200)"></div><div class="m"><b>200 边框</b><code>#E8EAEC</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-400)"></div><div class="m"><b>400 占位</b><code>#9AA0A7</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-600)"></div><div class="m" style="color:#fff"><b style="color:#fff">600 正文</b><code style="color:#bbb">#585E66</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-900)"></div><div class="m" style="color:#fff"><b style="color:#fff">900 标题</b><code style="color:#bbb">#1C1D1F</code></div></div>
+      </div></div><div class="cap">暖中性而非纯灰，与暖橙协调，给人「温和、可靠」而非冰冷的观感。</div></div>
+
+      <h3 class="gd-h3">语义色 · 字 + 浅底成对</h3>
+      <div class="demo"><div class="stage col"><div class="sem-grid">
+        <div class="sem-item"><div class="lbl">蓝 · 待处理 / 信息</div><span class="tag blue"><span class="dot"></span>待调度</span><div class="pair"><span class="s" style="background:var(--blue)"></span><span class="s" style="background:var(--blue-bg)"></span></div></div>
+        <div class="sem-item"><div class="lbl">绿 · 成功 / 已签收</div><span class="tag green"><span class="dot"></span>已签收</span><div class="pair"><span class="s" style="background:var(--green)"></span><span class="s" style="background:var(--green-bg)"></span></div></div>
+        <div class="sem-item"><div class="lbl">橙 · 进行中 / 品牌</div><span class="tag orange"><span class="dot"></span>运输中</span><div class="pair"><span class="s" style="background:var(--primary)"></span><span class="s" style="background:var(--orange-100)"></span></div></div>
+        <div class="sem-item"><div class="lbl">红 · 异常 / 错误</div><span class="tag red"><span class="dot"></span>异常</span><div class="pair"><span class="s" style="background:var(--red)"></span><span class="s" style="background:var(--red-bg)"></span></div></div>
+        <div class="sem-item"><div class="lbl">紫 · 特殊 / 待提货</div><span class="tag purple"><span class="dot"></span>待提货</span><div class="pair"><span class="s" style="background:var(--purple)"></span><span class="s" style="background:var(--purple-bg)"></span></div></div>
+        <div class="sem-item"><div class="lbl">黄 · 待审核 / 超时</div><span class="tag yellow"><span class="dot"></span>待审核</span><div class="pair"><span class="s" style="background:var(--yellow)"></span><span class="s" style="background:var(--yellow-bg)"></span></div></div>
+      </div></div><div class="cap">每个语义只对应一个颜色，全站统一。文字用深色版（保证对比度），底用浅色版。</div></div>
+    </section>
+
+    <!-- 3 字体 -->
+    <section class="gd-sec" id="type">
+      <div class="num">03 — FOUNDATIONS</div>
+      <h2>字体排印</h2>
+      <p class="lead">中文 Noto Sans SC；数字 / 拉丁 IBM Plex Sans（等宽数字）；编号占位 IBM Plex Mono。后台密度下正文 14px 为基准，最小 12.5px。</p>
+      <div class="demo"><div class="stage col">
+        <div style="font-size:22px;font-weight:600">页面主标题 H1 · 22 / 600 — 运单管理</div>
+        <div style="font-size:18px;font-weight:600">区块标题 H2 · 18 / 600 — 寄方信息</div>
+        <div style="font-size:15px;font-weight:600">小节标题 H3 · 15 / 600 — 货物信息</div>
+        <div style="font-size:14px;color:var(--fg-2)">正文 / 表格 Base · 14 / 400 — 上海 → 杭州，日用百货 120 件</div>
+        <div style="font-size:13px;color:var(--fg-2)">字段值 SM · 13 — 整车直达 · 月结</div>
+        <div style="font-size:12.5px;color:var(--fg-3)">标签 / 表头 XS · 12.5 — 运单号　客户　线路</div>
+        <div class="ds-num" style="font-size:27px;font-weight:600;letter-spacing:.3px">大数字 · 27 / 600 等宽 — ¥1,345,092.03</div>
+      </div><div class="cap"><b>等宽数字：</b>金额 / 数量 / 运单号 / 时间一律 <code>font-variant-numeric: tabular-nums</code>，数值列右对齐，便于上下比对。</div></div>
+      <ul class="gd-list">
+        <li><b>字重</b>　常规 400（正文）、中 500（字段值/按钮）、半粗 600（标题/关键数据）、粗 700（页面级标题）。后台不用更细的字重，保证小字可读。</li>
+        <li><b>行高</b>　标题 1.3、正文 1.5、说明性长文 1.65。</li>
+        <li><b>大屏展示</b>（看板/投屏）正文 ≥ 24px；密集后台正文 14px、辅助 12.5px。</li>
+      </ul>
+    </section>
+
+    <!-- 4 间距圆角阴影 -->
+    <section class="gd-sec" id="space">
+      <div class="num">04 — FOUNDATIONS</div>
+      <h2>间距 · 圆角 · 阴影</h2>
+      <p class="lead">间距以 4 为基数；圆角分三档；阴影克制，分层主要靠边框。</p>
+      <h3 class="gd-h3">间距刻度（4 的倍数）</h3>
+      <div class="demo"><div class="stage" style="align-items:flex-end">
+        <div style="text-align:center"><div style="width:4px;height:4px;background:var(--orange-300);margin:0 auto 6px"></div><span class="hint">4</span></div>
+        <div style="text-align:center"><div style="width:8px;height:8px;background:var(--orange-300);margin:0 auto 6px"></div><span class="hint">8</span></div>
+        <div style="text-align:center"><div style="width:12px;height:12px;background:var(--orange-300);margin:0 auto 6px"></div><span class="hint">12</span></div>
+        <div style="text-align:center"><div style="width:16px;height:16px;background:var(--orange-400);margin:0 auto 6px"></div><span class="hint">16</span></div>
+        <div style="text-align:center"><div style="width:20px;height:20px;background:var(--orange-400);margin:0 auto 6px"></div><span class="hint">20</span></div>
+        <div style="text-align:center"><div style="width:24px;height:24px;background:var(--orange-500);margin:0 auto 6px"></div><span class="hint">24</span></div>
+        <div style="text-align:center"><div style="width:32px;height:32px;background:var(--orange-500);margin:0 auto 6px"></div><span class="hint">32</span></div>
+      </div><div class="cap">控件内边距 8–14；卡片内边距 16；卡片间距 16；区块间距 20–24；页面边距 24。</div></div>
+      <h3 class="gd-h3">圆角 & 阴影</h3>
+      <div class="demo"><div class="stage">
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-bottom:7px"></div><span class="hint">6 按钮/输入</span></div>
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:7px"></div><span class="hint">9 卡片/面板</span></div>
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:7px"></div><span class="hint">16 柔性彩卡</span></div>
+        <div style="width:1px;height:56px;background:var(--border)"></div>
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-sm);margin-bottom:7px"></div><span class="hint">sm 卡片</span></div>
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-md);margin-bottom:7px"></div><span class="hint">md 浮层</span></div>
+        <div style="text-align:center"><div style="width:96px;height:56px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-lg);margin-bottom:7px"></div><span class="hint">lg 弹窗/抽屉</span></div>
+      </div><div class="cap">卡片仅用极轻 sm 阴影 + 1px 边框分层；只有真正浮起的元素（下拉、弹窗、抽屉、toast）才用 md / lg。</div></div>
+    </section>
+
+    <!-- 5 布局 -->
+    <section class="gd-sec" id="layout">
+      <div class="num">05 — FOUNDATIONS</div>
+      <h2>布局与栅格</h2>
+      <ul class="gd-list">
+        <li><b>导航结构</b>　采用「顶部横向导航 + 全宽内容」。模块多时可扩展为「左侧导航 + 内容」，导航项带文字（必要时配图标）。</li>
+        <li><b>内容宽度</b>　主内容区最大约 1280；表格类页面允许全宽并横向滚动。</li>
+        <li><b>栅格</b>　内容区 12 列弹性栅格，列间距 16。表单一行最多 4 个短字段，长字段（地址/备注）跨列。</li>
+        <li><b>详情页</b>　左主区（自适应）+ 右栏（固定 ~332）：左放主体信息与轨迹，右放状态、异常、费用等摘要。</li>
+        <li><b>对齐</b>　标签左对齐、数值右对齐；同类卡片等高；表单标签上对齐输入框。</li>
+      </ul>
+      <div class="demo"><div class="stage" style="gap:10px">
+        <div style="flex:1;height:120px;border:1px solid var(--border);border-radius:9px;background:var(--surface);display:flex;flex-direction:column">
+          <div style="height:26px;border-bottom:1px solid var(--border-soft);background:var(--neutral-25);border-radius:9px 9px 0 0"></div>
+          <div style="flex:1;display:flex"><div style="flex:1;padding:10px"><div style="height:100%;background:var(--neutral-50);border-radius:6px"></div></div></div>
+        </div>
+        <span class="hint" style="align-self:center">顶部导航 + 全宽内容</span>
+        <div style="flex:1;height:120px;border:1px solid var(--border);border-radius:9px;background:var(--surface);display:flex">
+          <div style="width:46px;background:var(--neutral-50);border-right:1px solid var(--border-soft);border-radius:9px 0 0 9px"></div>
+          <div style="flex:1;display:flex;flex-direction:column"><div style="height:26px;border-bottom:1px solid var(--border-soft)"></div><div style="flex:1;display:flex;gap:8px;padding:10px"><div style="flex:2;background:var(--neutral-50);border-radius:6px"></div><div style="flex:1;background:var(--neutral-50);border-radius:6px"></div></div></div>
+        </div>
+        <span class="hint" style="align-self:center">侧栏 + 主区 + 右栏</span>
+      </div></div>
+    </section>
+
+    <!-- 6 图标 -->
+    <section class="gd-sec" id="icon">
+      <div class="num">06 — FOUNDATIONS</div>
+      <h2>图标</h2>
+      <p class="lead">采用 Lucide 线性图标体系：24×24 画框，stroke-width 2，圆头圆角。线性、克制、专业，与轻科技感一致。</p>
+      <div class="demo"><div class="stage" style="gap:22px">
+        <span style="color:var(--fg-2)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        </span>
+        <span style="color:var(--fg-2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span>
+        <span style="color:var(--fg-2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span style="color:var(--fg-2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-8.18 14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3.14l-8.18-14a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+        <span style="color:var(--fg-2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <span style="color:var(--primary)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span>
+      </div><div class="cap">尺寸：行内 14–16，按钮前缀 15，卡片贴块 16–20，导航 18–20。一律统一描边粗细，<b>不可出现未约束尺寸的超大 SVG</b>。</div></div>
+      <div class="callout"><b>操作显性原则：</b>列表「操作」与「下一步动作」必须带文字，图标只作文字的视觉辅助。禁止纯图标按钮承载关键操作。Emoji 仅移动端司机场景轻量点缀，绝不作为功能图标。</div>
+    </section>
+
+    <!-- 7 动效 -->
+    <section class="gd-sec" id="motion">
+      <div class="num">07 — FOUNDATIONS</div>
+      <h2>动效</h2>
+      <ul class="gd-list">
+        <li><b>克制为先</b>　只做有功能意义的动效：hover 反馈、展开/收起、浮层进出、加载。无装饰性循环动画。</li>
+        <li><b>时长</b>　微交互 120–160ms；浮层进出 180–240ms。缓动 <code>cubic-bezier(.2,.7,.3,1)</code>，自然不弹跳。</li>
+        <li><b>反馈</b>　按钮 hover 加深、按下加深一档（不缩放）；行 hover 浅灰底；链接/操作字 hover 转主色。</li>
+        <li><b>尊重偏好</b>　遵循 <code>prefers-reduced-motion</code>，关闭非必要动效。</li>
+      </ul>
+    </section>
+
+    <!-- 8 按钮 -->
+    <section class="gd-sec" id="buttons">
+      <div class="num">08 — COMPONENTS</div>
+      <h2>按钮</h2>
+      <p class="lead">一个区域只有一个主按钮。主操作填充橙，次操作描边/幽灵，危险操作红。</p>
+      <div class="demo"><div class="stage">
+        <button class="btn primary">提交下单</button>
+        <button class="btn outline">提交下单</button>
+        <button class="btn">编辑</button>
+        <button class="btn ghost">导出</button>
+        <button class="btn danger">删除</button>
+        <button class="btn disabled">不可用</button>
+      </div><div class="cap">主 Primary / 描边 Outline / 默认 Default / 幽灵 Ghost / 危险 Danger / 禁用 Disabled</div></div>
+      <div class="demo"><div class="stage">
+        <button class="btn primary lg">大 40</button>
+        <button class="btn primary">中 34（默认）</button>
+        <button class="btn primary sm">小 28</button>
+        <span style="width:14px"></span>
+        <button class="btn primary"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>新建运单</button>
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>导出</button>
+      </div><div class="cap">尺寸 40 / 34 / 28；带图标时图标在文字左侧，间距 6。</div></div>
+    </section>
+
+    <!-- 9 输入 -->
+    <section class="gd-sec" id="inputs">
+      <div class="num">09 — COMPONENTS</div>
+      <h2>输入 · 下拉 · 日期</h2>
+      <div class="demo"><div class="stage col">
+        <div class="cols-2">
+          <div><div class="flabel">运单号</div><span class="field" style="width:100%"><span class="ph">请输入运单号</span></span></div>
+          <div><div class="flabel">始发地</div><span class="field focus" style="width:100%">上海 / 上海市 / 闵行区</span></div>
+          <div><div class="flabel">付款方式</div><span class="field" style="width:100%">寄方付 <span class="chev">▾</span></span></div>
+          <div><div class="flabel">货好时间</div><span class="field" style="width:100%"><span class="ph">请选择日期时间</span><span class="chev">▾</span></span></div>
+        </div>
+        <div class="cols-2" style="margin-top:4px">
+          <div><div class="flabel">目的地<span class="req-pill">必填</span></div><span class="field err" style="width:100%"><span class="ph">请选择目的地</span></span><div class="errmsg">请填写目的地，用于计算运费与时效</div></div>
+          <div><div class="flabel">合同编号</div><span class="field disabled" style="width:100%">自动生成</span><div class="hint">提交后由系统生成，无需填写</div></div>
+        </div>
+      </div><div class="cap">状态：默认 / 聚焦（橙环）/ 错误（红环 + 字段下红字）/ 禁用。控件高 34、圆角 6、底色 #FBFBFC、聚焦转白。</div></div>
+    </section>
+
+    <!-- 10 勾选/单选/开关 -->
+    <section class="gd-sec" id="choice">
+      <div class="num">10 — COMPONENTS</div>
+      <h2>勾选 · 单选 · 开关</h2>
+      <div class="demo"><div class="stage" style="gap:28px">
+        <label class="opt"><span class="cbx on"></span>已选中</label>
+        <label class="opt"><span class="cbx"></span>未选中</label>
+        <span style="width:1px;height:24px;background:var(--border)"></span>
+        <label class="opt"><span class="rdo on"></span>整车</label>
+        <label class="opt"><span class="rdo"></span>零担</label>
+        <span style="width:1px;height:24px;background:var(--border)"></span>
+        <label class="opt"><span class="sw-toggle on"></span>物品保价</label>
+        <label class="opt"><span class="sw-toggle"></span>回单服务</label>
+      </div><div class="cap">勾选/单选选中态用主色；开关用于「即时生效」的增值服务等开关项。命中区 ≥ 文本 + 控件整体。</div></div>
+    </section>
+
+    <!-- 11 tabs -->
+    <section class="gd-sec" id="tabs">
+      <div class="num">11 — COMPONENTS</div>
+      <h2>标签页 Tabs</h2>
+      <div class="demo"><div class="stage col">
+        <div class="tabs"><span class="tab on">全部运单</span><span class="tab">待调度</span><span class="tab">运输中</span><span class="tab">已签收</span><span class="tab">异常</span></div>
+        <div style="height:8px"></div>
+        <div class="pill-tabs"><span class="pt on">列表</span><span class="pt">看板</span><span class="pt">地图</span></div>
+      </div><div class="cap">下划线 Tab 用于页面级内容切换（橙色下划线）；胶囊 Tab 用于视图模式切换（小范围）。</div></div>
+    </section>
+
+    <!-- 12 标签/状态 -->
+    <section class="gd-sec" id="tags">
+      <div class="num">12 — COMPONENTS</div>
+      <h2>标签 · 状态</h2>
+      <div class="demo"><div class="stage">
+        <span class="tag blue"><span class="dot"></span>待调度</span>
+        <span class="tag purple"><span class="dot"></span>待提货</span>
+        <span class="tag orange"><span class="dot"></span>运输中</span>
+        <span class="tag green"><span class="dot"></span>已签收</span>
+        <span class="tag red"><span class="dot"></span>异常</span>
+        <span class="tag yellow"><span class="dot"></span>待审核</span>
+        <span class="tag gray"><span class="dot"></span>待回</span>
+      </div><div class="cap">状态标签：浅底深字 + 圆点，高 24、圆角 6。不用于可点操作（操作用按钮）。</div></div>
+      <div class="demo"><div class="stage">
+        <span class="chip">华润万家 ×</span>
+        <span class="chip">运输中 ×</span>
+        <span class="chip">本月 ×</span>
+        <span class="chip" style="border-style:dashed;color:var(--primary-strong)">+ 添加筛选</span>
+      </div><div class="cap">筛选 Chip：胶囊形、可移除；用于已应用的筛选条件展示。</div></div>
+    </section>
+
+    <!-- 13 overlay -->
+    <section class="gd-sec" id="overlay">
+      <div class="num">13 — COMPONENTS</div>
+      <h2>弹窗 · 抽屉 · 提示</h2>
+      <h3 class="gd-h3">弹窗 Modal</h3>
+      <div class="demo"><div class="mock modal-mock">
+        <div class="modal-box">
+          <div class="mh">确认删除运单？</div>
+          <div class="mb">删除后将无法恢复，关联的回单与对账记录也会一并移除。</div>
+          <div class="mf"><button class="btn ghost">取消</button><button class="btn danger">确认删除</button></div>
+        </div>
+      </div><div class="cap">用于聚焦的确认 / 小表单。居中、最大阴影、半透明遮罩；底部右对齐操作，主/危险操作在最右。</div></div>
+      <h3 class="gd-h3">抽屉 Drawer</h3>
+      <div class="demo"><div class="mock drawer-mock">
+        <div class="scrim"></div>
+        <div class="panel">
+          <div class="dh">运单详情 <span style="color:var(--fg-3);font-weight:400">✕</span></div>
+          <div class="db">在不离开列表的情况下查看 / 编辑详情……</div>
+          <div class="df"><button class="btn ghost sm">关闭</button><button class="btn primary sm">保存</button></div>
+        </div>
+      </div><div class="cap">用于详情 / 长表单的侧滑查看，不打断列表上下文。右侧滑入，宽 480–720，底部固定操作栏。</div></div>
+      <h3 class="gd-h3">轻提示 Toast · 气泡 Tooltip</h3>
+      <div class="demo"><div class="stage">
+        <span class="toast ok"><span class="ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>运单已提交</span>
+        <span class="toast err"><span class="ic">!</span>提交失败，请检查必填项</span>
+        <span style="width:14px"></span>
+        <span class="tooltip"><span class="tip">收货人签字处需清晰可见</span></span>
+      </div><div class="cap">Toast：操作结果反馈，3 秒自动消失，右上或顶部居中。Tooltip：解释性补充，hover 触发，深底白字。</div></div>
+    </section>
+
+    <!-- 14 分页/面包屑/空状态 -->
+    <section class="gd-sec" id="misc">
+      <div class="num">14 — COMPONENTS</div>
+      <h2>分页 · 面包屑 · 空状态 · 头像</h2>
+      <div class="demo"><div class="stage" style="justify-content:space-between">
+        <span class="crumb"><a>运营</a> / <a>运单管理</a> / <span class="cur">YD24052904</span></span>
+        <span class="avatar">调</span>
+      </div><div class="cap">面包屑：层级导航，末项为当前页（不可点）。头像：无图时用文字缩写 + 浅橙底。</div></div>
+      <div class="demo"><div class="stage" style="justify-content:space-between">
+        <span class="hint">已选 1 项 · 共 1,284 条</span>
+        <span style="display:flex;gap:6px">
+          <span class="btn sm">‹</span><span class="btn sm primary">1</span><span class="btn sm">2</span><span class="btn sm">3</span><span class="btn sm" style="border:none">…</span><span class="btn sm">86</span><span class="btn sm">›</span>
+        </span>
+      </div><div class="cap">分页：右下页码（当前页橙底）+ 左下计数。分页必须完整可见、不被裁切。</div></div>
+      <div class="demo"><div class="stage"><div class="empty">
+        <div class="box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/></svg></div>
+        <div class="t">还没有运单</div>
+        <div class="d">点「新建运单」开始第一单，或导入已有数据</div>
+        <button class="btn primary">＋ 新建运单</button>
+      </div></div><div class="cap">空状态：占位图标 + 一句说明 + 一个主操作。不要只留一片空白。</div></div>
+    </section>
+
+    <!-- 15 状态体系 -->
+    <section class="gd-sec" id="status-sys">
+      <div class="num">15 — PATTERNS</div>
+      <h2>状态体系</h2>
+      <p class="lead">物流业务的状态语言全局统一。运单、批次、审核、回单、异常共用同一套语义色，用户一眼识别。</p>
+      <div class="demo"><div class="stage col">
+        <div><h4 class="gd-h4" style="margin-top:0">运单状态</h4><div class="stage" style="padding:0;gap:10px">
+          <span class="tag blue"><span class="dot"></span>待调度</span>
+          <span class="tag purple"><span class="dot"></span>待提货</span>
+          <span class="tag orange"><span class="dot"></span>运输中</span>
+          <span class="tag green"><span class="dot"></span>已签收</span>
+          <span class="tag red"><span class="dot"></span>异常</span>
+        </div></div>
+        <div><h4 class="gd-h4">批次 / 调度状态</h4><div class="stage" style="padding:0;gap:10px">
+          <span class="tag gray"><span class="dot"></span>待排车</span>
+          <span class="tag blue"><span class="dot"></span>已派车</span>
+          <span class="tag orange"><span class="dot"></span>装车中</span>
+          <span class="tag green"><span class="dot"></span>已发车</span>
+        </div></div>
+        <div><h4 class="gd-h4">回单 / 审核 / 异常</h4><div class="stage" style="padding:0;gap:10px">
+          <span class="tag gray"><span class="dot"></span>待回</span>
+          <span class="tag green"><span class="dot"></span>已回</span>
+          <span class="tag yellow"><span class="dot"></span>待审核</span>
+          <span class="tag green"><span class="dot"></span>已审核</span>
+          <span class="tag yellow"><span class="dot"></span>待回 6 天</span>
+          <span class="tag red"><span class="dot"></span>货损</span>
+        </div></div>
+      </div><div class="cap">超时态用黄色 + 具体天数（「待回 6 天」），让用户感知紧迫度。异常细分（货损/缺件/延误）统一红色。</div></div>
+    </section>
+
+    <!-- 16 下一步动作 -->
+    <section class="gd-sec" id="actions">
+      <div class="num">16 — PATTERNS</div>
+      <h2>下一步动作 · 操作列</h2>
+      <p class="lead">每一行都告诉用户「此刻该做什么」。下一步动作是显眼的文字按钮；常规操作是文字链接。二者都常驻、不隐藏。</p>
+      <div class="demo"><div class="stage">
+        <button class="act go">去调度 ›</button>
+        <button class="act go">安排提货 ›</button>
+        <button class="act go">生成对账 ›</button>
+        <button class="act danger">处理异常 ›</button>
+        <button class="act">查看轨迹</button>
+        <span style="width:20px"></span>
+        <span class="ops"><a>详情</a><a>编辑</a><a class="danger">作废</a></span>
+      </div><div class="cap"><b>下一步动作：</b>淡橙底文字按钮（异常用红底），带 › 暗示推进。<b>操作列：</b>文字链接、分隔线相隔，危险项红色。<b>禁止</b>纯图标 / hover 显现 / 右键菜单。</div></div>
+    </section>
+
+    <!-- 17 节点轨迹 -->
+    <section class="gd-sec" id="timeline">
+      <div class="num">17 — PATTERNS</div>
+      <h2>节点轨迹</h2>
+      <div class="demo"><div class="stage col"><div class="tl">
+        <div class="node done"><div class="rail"><div class="pt done"></div><div class="line"></div></div><div class="ct"><div class="nm">已下单</div><div class="mt">05-27 09:12 · 上海仓 · 开单员 王磊</div></div></div>
+        <div class="node done"><div class="rail"><div class="pt done"></div><div class="line"></div></div><div class="ct"><div class="nm">已提货</div><div class="mt">05-27 14:05 · 宁波·美的仓</div></div></div>
+        <div class="node done"><div class="rail"><div class="pt done"></div><div class="line"></div></div><div class="ct"><div class="nm">运输中</div><div class="mt">05-28 08:20 · 途经杭州中转场</div></div></div>
+        <div class="node cur"><div class="rail"><div class="pt cur"></div><div class="line"></div></div><div class="ct"><div class="nm" style="color:var(--red)">异常上报 · 货损</div><div class="mt">05-28 19:30 · 武汉收货点上报，外壳划伤 3 件</div></div></div>
+        <div class="node todo"><div class="rail"><div class="pt todo"></div><div class="line"></div></div><div class="ct"><div class="nm">待签收</div><div class="mt">预计 05-29</div></div></div>
+        <div class="node todo"><div class="rail"><div class="pt todo"></div></div><div class="ct"><div class="nm">待回单</div><div class="mt">—</div></div></div>
+      </div></div><div class="cap">绿点 = 已完成、红点+光晕 = 当前/异常、空心点 = 未发生；连接线已完成段为绿、未来段为灰。每节点带时间 + 责任人/地点。</div></div>
+    </section>
+
+    <!-- 18 KPI -->
+    <section class="gd-sec" id="kpi">
+      <div class="num">18 — PATTERNS</div>
+      <h2>概览卡片（KPI）</h2>
+      <p class="lead">A 方案的彩色卡片：顶部一点点浅色微晕 + 语义色数字，<b>无图标</b>，保持清爽。用于工作台 / 列表页顶部的概览。</p>
+      <div class="demo"><div class="stage"><div class="kpi-row">
+        <div class="kpi b"><div class="l">今日新建</div><div class="v">38<small>单</small></div></div>
+        <div class="kpi o"><div class="l">待调度</div><div class="v">12<small>单</small></div></div>
+        <div class="kpi g"><div class="l">运输中</div><div class="v">64<small>单</small></div></div>
+        <div class="kpi r"><div class="l">异常待处理</div><div class="v">3<small>单</small></div></div>
+      </div></div><div class="cap">数字用语义色着色传达性质（蓝中性、橙进行、绿正向、红警示）。可点的概览卡应带「去处理 ›」类动作。</div></div>
+      <div class="callout">暖性场景（B 方案 / 司机端）可升级为「彩色色块底 + 语义色图标贴块」的更丰满版本；A 主方案保持无图标的克制版。</div>
+    </section>
+
+    <!-- 19 表格 -->
+    <section class="gd-sec" id="table">
+      <div class="num">19 — PAGES</div>
+      <h2>表格规范</h2>
+      <div class="demo"><div style="padding:0;overflow:hidden"><table class="tb">
+        <thead><tr><th style="width:36px"><span class="cbx" style="width:16px;height:16px"></span></th><th>运单号</th><th>客户</th><th>线路</th><th class="r">运费(元)</th><th>状态</th><th>下一步动作</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td><span class="cbx" style="width:16px;height:16px"></span></td><td class="wb">YD24052901</td><td>华润万家</td><td>上海 → 杭州</td><td class="r fee">4,820</td><td><span class="tag blue"><span class="dot"></span>待调度</span></td><td><button class="act go">去调度 ›</button></td><td><span class="ops"><a>详情</a><a>编辑</a></span></td></tr>
+          <tr class="sel"><td><span class="cbx on" style="width:16px;height:16px"></span></td><td class="wb">YD24052902</td><td>顺丰优选</td><td>上海 → 南京</td><td class="r fee">3,150</td><td><span class="tag orange"><span class="dot"></span>运输中</span></td><td><button class="act">查看轨迹</button></td><td><span class="ops"><a>详情</a><a>编辑</a></span></td></tr>
+          <tr><td><span class="cbx" style="width:16px;height:16px"></span></td><td class="wb">YD24052904</td><td>美的集团</td><td>宁波 → 武汉</td><td class="r fee">7,300</td><td><span class="tag red"><span class="dot"></span>异常</span></td><td><button class="act danger">处理异常 ›</button></td><td><span class="ops"><a>详情</a><a>编辑</a></span></td></tr>
+        </tbody>
+      </table></div><div class="cap">主字段加粗、副信息小灰字第二行；数值列右对齐 + 等宽数字；行 hover 浅灰、选中浅橙底。</div></div>
+      <ul class="gd-list">
+        <li><b>列宽</b>　运单号/金额定宽，客户/线路弹性，操作列定宽靠右；文本超长省略号 + hover 显全。</li>
+        <li><b>固定列</b>　左固定勾选 + 运单号，右固定「下一步动作 + 操作」，中间横向滚动。</li>
+        <li><b>筛选区</b>　表格上方一行：状态/客户/日期下拉 + 搜索框，右侧批量操作 + 导出 + 主操作。</li>
+        <li><b>批量操作</b>　勾选后顶部出现「已选 N 项」+ 批量动作，不靠隐藏菜单。</li>
+        <li><b>分页</b>　右下页码 + 左下计数，必须完整可见。</li>
+      </ul>
+    </section>
+
+    <!-- 20 表单 -->
+    <section class="gd-sec" id="form">
+      <div class="num">20 — PAGES</div>
+      <h2>表单规范</h2>
+      <ul class="gd-list">
+        <li><b>分组</b>　按业务卡片分组（寄方 / 收方 / 运单信息 / 增值服务），每组一标题 + 一句说明。</li>
+        <li><b>必填</b>　标签后加橙色「必填」小标签，不用易漏的红星。</li>
+        <li><b>说明文案</b>　字段下方灰字提示作用，如「重量影响派车取货」。</li>
+        <li><b>校验</b>　失焦即校验，错误态红环 + 字段下红字具体原因；不要只在提交时弹一堆。</li>
+        <li><b>底部操作栏</b>　固定在表单底部、右对齐：取消 / 存草稿 /（打印）/ 提交（主）；左侧放「自动保存」「预估运费」等辅助信息。</li>
+        <li><b>多列</b>　一行最多 4 个短字段，地址等长字段跨列。</li>
+      </ul>
+      <div class="callout">完整列表与下单表单见 <a href="TMS 设计方向.html">UI 套件画布</a>：含寄方/收方双卡 + 互换、必填标签、省市区联动、增值服务开关、底部预估运费。</div>
+    </section>
+
+    <!-- 21 模板 -->
+    <section class="gd-sec" id="templates">
+      <div class="num">21 — PAGES</div>
+      <h2>页面模板</h2>
+      <ul class="gd-list">
+        <li><b>列表页</b>　页头（标题 + 概览 + 主操作）→ KPI 概览条 → 筛选区 → 表格 → 分页。</li>
+        <li><b>详情页</b>　面包屑 → 头部（编号 + 状态 + 下一步动作）→ 左主区（基本信息 / 节点轨迹）+ 右栏（状态 / 异常 / 费用）。</li>
+        <li><b>表单页</b>　面包屑 → 标题 → 分组卡片 → 底部固定操作栏。</li>
+        <li><b>工作台</b>　问候 → AI 查询入口 → 重要待办（可点的彩色卡，含「去处理」类动作）。</li>
+        <li><b>H5 页</b>　状态栏 → 导航 → 内容卡 → 底部固定主按钮。</li>
+      </ul>
+      <div class="callout">五类模板均已在 <a href="TMS 设计方向.html">UI 套件</a> 实现（含 AI 工作台 / 运单列表 / 运单详情 / 单票寄件下单 / 司机回单 H5）。</div>
+    </section>
+
+    <!-- 22 H5 -->
+    <section class="gd-sec" id="h5">
+      <div class="num">22 — PAGES</div>
+      <h2>移动端 H5（司机回单）</h2>
+      <ul class="gd-list">
+        <li><b>极简口语</b>　一屏一件事，短句、给安全感。例「拍张签收照片就好，30 秒搞定」「辛苦啦张师傅 🙏」。</li>
+        <li><b>大命中区</b>　主按钮高 52，最小可点 44；底部固定主操作，拇指可及。</li>
+        <li><b>流程</b>　选单（待回单列表 / 扫码）→ 拍照上传 → 确认提交 → 提交成功，每步可回退、进度清晰。</li>
+        <li><b>拍照即传</b>　大相机贴块 + 照片网格，提示拍清签字盖章；成功页给回执 + 「继续下一单」。</li>
+        <li><b>语义色一致</b>　与桌面同一套（待回单橙、已签收绿、异常红）。</li>
+      </ul>
+    </section>
+
+    <!-- 23 文案语气 -->
+    <section class="gd-sec" id="voice">
+      <div class="num">23 — EXPERIENCE</div>
+      <h2>文案与语气</h2>
+      <div class="dd">
+        <div class="card do"><h4>桌面后台</h4><ul>
+          <li>简洁、动词开头：「去调度」「处理异常」「生成对账」</li>
+          <li>状态用名词短语：「待调度」「运输中」「已签收」</li>
+          <li>说明告知作用：「请先填写必填项获取预估运费」</li>
+          <li>称呼用职责/姓名：「调度员」「王磊」</li>
+        </ul></div>
+        <div class="card do" style="background:var(--orange-50)"><h4 style="color:var(--primary-strong)">移动端（司机）</h4><ul style="--c:var(--primary-strong)">
+          <li>口语、短句、给安全感</li>
+          <li>称呼用「师傅」：「张师傅，您有 2 单待回单」</li>
+          <li>有温度：「辛苦啦张师傅 🙏」</li>
+          <li>结果可预期：「审核通过后，这单运费会自动结算」</li>
+        </ul></div>
+      </div>
+      <ul class="gd-list">
+        <li><b>必填</b>用橙色「必填」标签，不用红星；<b>数字</b>用等宽。</li>
+        <li><b>Emoji</b>桌面后台几乎不用；仅移动端司机问候轻量使用（👋🙏😊）。</li>
+        <li><b>错误文案</b>说清原因与办法：「请填写目的地，用于计算运费与时效」，而非「输入有误」。</li>
+      </ul>
+    </section>
+
+    <!-- 24 a11y -->
+    <section class="gd-sec" id="a11y">
+      <div class="num">24 — EXPERIENCE</div>
+      <h2>可访问性</h2>
+      <ul class="gd-list">
+        <li><b>对比度</b>　正文文字对底色 ≥ 4.5:1；浅底上的橙字用 #C8500F（600）而非 500 以达标。</li>
+        <li><b>不只靠颜色</b>　状态除颜色外都带文字标签（+ 圆点形状），色弱用户也能区分。</li>
+        <li><b>命中区</b>　桌面可点元素 ≥ 32px，移动端 ≥ 44px。</li>
+        <li><b>聚焦可见</b>　键盘聚焦保留橙色聚焦环，不移除 outline。</li>
+        <li><b>动效偏好</b>　遵循 <code>prefers-reduced-motion</code>。</li>
+      </ul>
+    </section>
+
+    <!-- 25 禁忌 -->
+    <section class="gd-sec" id="donts">
+      <div class="num">25 — REFERENCE</div>
+      <h2>设计禁忌</h2>
+      <div class="dd">
+        <div class="card do"><h4>应该这样</h4><ul>
+          <li>操作与下一步动作常驻、带文字</li>
+          <li>状态用统一语义色标签</li>
+          <li>金额数量等宽数字、右对齐</li>
+          <li>必填用橙色「必填」小标签</li>
+          <li>密度高但有清晰层级与留白</li>
+          <li>橙色克制，只给品牌与关键动作</li>
+        </ul></div>
+        <div class="card dont"><h4>不要这样</h4><ul>
+          <li>纯图标按钮 / 操作藏 hover / 右键菜单</li>
+          <li>满屏渐变、蓝紫渐变、毛玻璃炫技</li>
+          <li>高饱和实底色块当状态</li>
+          <li>大面积留白却信息稀疏</li>
+          <li>多个主按钮抢焦点</li>
+          <li>桌面后台滥用 emoji / 卡通风</li>
+          <li>未约束尺寸的超大图标</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <!-- 26 tokens -->
+    <section class="gd-sec" id="tokens">
+      <div class="num">26 — REFERENCE</div>
+      <h2>Token 速查（前端 / Bolt）</h2>
+      <p class="lead">引入 <code>colors_and_type.css</code> 后直接使用以下 CSS 变量。完整组件参考 UI 套件源码 <code>tms-*.jsx</code>。</p>
+      <table class="tok">
+        <thead><tr><th class="sample">示例</th><th>用途</th><th>Token</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td class="sample"><span class="dot-sample" style="background:var(--orange-500)"></span></td><td>主色 / 主按钮</td><td><code>--primary</code></td><td>#E0601E</td></tr>
+          <tr><td class="sample"><span class="dot-sample" style="background:var(--orange-600)"></span></td><td>主色字 / hover</td><td><code>--primary-strong</code></td><td>#C8500F</td></tr>
+          <tr><td class="sample"><span class="dot-sample" style="background:var(--orange-100)"></span></td><td>选中 / 标签底 / 微晕</td><td><code>--primary-tint</code></td><td>#FBEADF</td></tr>
+          <tr><td class="sample"><span class="dot-sample" style="background:var(--neutral-50);border:1px solid var(--border)"></span></td><td>页面背景</td><td><code>--bg-page</code></td><td>#F4F5F6</td></tr>
+          <tr><td class="sample"><span class="dot-sample" style="background:#fff;border:1px solid var(--border)"></span></td><td>卡片 / 表面</td><td><code>--surface</code></td><td>#FFFFFF</td></tr>
+          <tr><td class="sample"><span class="dot-sample" style="background:var(--neutral-200)"></span></td><td>边框</td><td><code>--border</code></td><td>#E8EAEC</td></tr>
+          <tr><td class="sample" style="color:var(--neutral-900);font-weight:700">字</td><td>一级文字</td><td><code>--fg-1</code></td><td>#1C1D1F</td></tr>
+          <tr><td class="sample" style="color:var(--fg-2)">字</td><td>二级文字</td><td><code>--fg-2</code></td><td>#585E66</td></tr>
+          <tr><td class="sample" style="color:var(--fg-3)">字</td><td>三级 / 占位</td><td><code>--fg-3</code></td><td>#9AA0A7</td></tr>
+          <tr><td class="sample"><span class="tag blue" style="height:18px"><span class="dot"></span></span></td><td>蓝 待处理</td><td><code>--blue / --blue-bg</code></td><td>#1D6FD6 / #E9F1FD</td></tr>
+          <tr><td class="sample"><span class="tag green" style="height:18px"><span class="dot"></span></span></td><td>绿 成功</td><td><code>--green / --green-bg</code></td><td>#1F8A4C / #E6F4EA</td></tr>
+          <tr><td class="sample"><span class="tag red" style="height:18px"><span class="dot"></span></span></td><td>红 异常</td><td><code>--red / --red-bg</code></td><td>#D03A2F / #FCE9E7</td></tr>
+          <tr><td class="sample"><span class="tag purple" style="height:18px"><span class="dot"></span></span></td><td>紫 特殊</td><td><code>--purple / --purple-bg</code></td><td>#6D45C9 / #EFEAFB</td></tr>
+          <tr><td class="sample"><span class="tag yellow" style="height:18px"><span class="dot"></span></span></td><td>黄 待审核</td><td><code>--yellow / --yellow-bg</code></td><td>#9A6B00 / #FBF1D6</td></tr>
+          <tr><td class="sample">Aa</td><td>中文字体</td><td><code>--font-sans</code></td><td>Noto Sans SC …</td></tr>
+          <tr><td class="sample ds-num">12</td><td>数字字体（等宽）</td><td><code>--font-num</code></td><td>IBM Plex Sans</td></tr>
+          <tr><td class="sample">14</td><td>正文字号</td><td><code>--text-base</code></td><td>14px</td></tr>
+          <tr><td class="sample">6/9</td><td>圆角 按钮/卡片</td><td><code>--radius-sm / --radius-md</code></td><td>6px / 9px</td></tr>
+          <tr><td class="sample">34</td><td>控件高 / 行高</td><td><code>--control-h / --row-h</code></td><td>34px / 52px</td></tr>
+        </tbody>
+      </table>
+      <ul class="gd-list">
+        <li>所有状态走语义色标签；所有操作 / 下一步动作走带文字按钮。</li>
+        <li>金额 / 数量 / 编号统一 <code>.ds-num</code>（tabular-nums）。</li>
+        <li>必填用「必填」标签；校验错误用红环 + 字段下红字。</li>
+        <li>生产环境图标引入 <code>lucide</code> / <code>lucide-react</code>，stroke 2、尺寸 14–20。</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // 滚动高亮当前章节
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.gd-toc a'));
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var secs = Array.prototype.slice.call(document.querySelectorAll('.gd-sec, [id="brand"]'));
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove('active'); });
+          var a = map[e.target.id];
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-72px 0px -70% 0px', threshold: 0 });
+    document.querySelectorAll('section.gd-sec').forEach(function (s) { obs.observe(s); });
+  })();
+</script>
+</body>
+</html>

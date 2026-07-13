@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>贩厘云 TMS · 设计规范</title>
+<link rel="stylesheet" href="colors_and_type.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); color: var(--fg-1); background: var(--bg-page); line-height: var(--lh-base); }
+  a { color: var(--primary-strong); text-decoration: none; }
+
+  /* layout */
+  .wrap { display: grid; grid-template-columns: 248px 1fr; max-width: 1280px; margin: 0 auto; }
+  .toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 18px;
+    border-right: 1px solid var(--border); background: var(--surface); }
+  .toc .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .toc .brand .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .toc .sub { font-size: 12px; color: var(--fg-3); margin: 0 0 20px 37px; }
+  .toc a { display: block; font-size: 13px; color: var(--fg-2); padding: 6px 10px; border-radius: 6px; }
+  .toc a:hover { background: var(--orange-50); color: var(--primary-strong); }
+  .main { padding: 44px 56px 120px; min-width: 0; }
+
+  section { padding: 30px 0; border-bottom: 1px solid var(--border-soft); scroll-margin-top: 20px; }
+  section > h2 { font-size: 24px; font-weight: 700; letter-spacing: .3px; margin-bottom: 4px; }
+  section > h2 .n { color: var(--primary); font-family: var(--font-num); margin-right: 10px; }
+  section > .lead { font-size: 14.5px; color: var(--fg-2); margin-bottom: 22px; max-width: 760px; }
+  h3 { font-size: 15px; font-weight: 600; margin: 24px 0 12px; }
+  p.note { font-size: 13.5px; color: var(--fg-2); margin: 8px 0; max-width: 760px; }
+  ul.rules { list-style: none; margin: 6px 0; max-width: 800px; }
+  ul.rules li { font-size: 13.5px; color: var(--fg-2); padding: 5px 0 5px 20px; position: relative; }
+  ul.rules li::before { content: "—"; position: absolute; left: 0; color: var(--orange-400); }
+  ul.rules li b { color: var(--fg-1); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* example panel */
+  .ex { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; margin: 12px 0; box-shadow: var(--shadow-sm); }
+  .ex .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .ex + .cap, .cap { font-size: 12.5px; color: var(--fg-3); margin-top: 8px; }
+
+  /* swatches */
+  .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px,1fr)); gap: 10px; }
+  .sw { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .sw .c { height: 52px; }
+  .sw .m { padding: 6px 8px; font-size: 11px; color: var(--fg-2); }
+  .sw .m b { display: block; color: var(--fg-1); font-size: 11.5px; }
+  .sw .m code { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-3); }
+  .sem { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sem .item { border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; min-width: 150px; }
+  .sem .item .lbl { font-size: 12px; color: var(--fg-3); margin-bottom: 7px; }
+
+  /* component examples */
+  .btn { height: var(--control-h); border-radius: var(--radius-sm); padding: 0 14px; font: var(--weight-medium) var(--text-sm)/1 var(--font-sans);
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg-1); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow-primary); }
+  .btn.ghost { color: var(--fg-2); }
+  .btn.outline { border-color: var(--primary); color: var(--primary-strong); }
+  .btn.disabled { background: var(--neutral-50); color: var(--neutral-400); border-color: var(--border); cursor: not-allowed; }
+  .btn.sm { height: var(--control-h-sm); padding: 0 11px; font-size: 12.5px; }
+  .field { height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-sunken);
+    display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; font-size: var(--text-sm); color: var(--fg-2); min-width: 180px; }
+  .field.focus { border-color: var(--primary); box-shadow: var(--focus-ring); background: var(--surface); color: var(--fg-1); }
+  .field.err { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-bg); background: var(--surface); }
+  .field .ph { color: var(--fg-3); }
+  .errmsg { font-size: 12px; color: var(--red); margin-top: 6px; }
+  .req-pill { font-size: 10.5px; padding: 2px 4px; border-radius: 3px; color: var(--primary-strong); background: var(--primary-tint); margin-left: 6px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; }
+  .tag .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .tag.blue { color: var(--blue); background: var(--blue-bg); } .tag.blue .dot { background: var(--blue); }
+  .tag.green { color: var(--green); background: var(--green-bg); } .tag.green .dot { background: var(--green); }
+  .tag.red { color: var(--red); background: var(--red-bg); } .tag.red .dot { background: var(--red); }
+  .tag.orange { color: var(--primary-strong); background: var(--orange-100); } .tag.orange .dot { background: var(--primary); }
+  .tag.purple { color: var(--purple); background: var(--purple-bg); } .tag.purple .dot { background: var(--purple); }
+  .tag.yellow { color: var(--yellow); background: var(--yellow-bg); } .tag.yellow .dot { background: var(--yellow); }
+  .tag.gray { color: var(--fg-2); background: var(--gray-bg); } .tag.gray .dot { background: var(--fg-3); }
+  .act { height: var(--control-h-sm); padding: 0 11px; font-size: 12.5px; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--fg-1); cursor: pointer; }
+  .act.go { background: var(--primary-tint); border-color: transparent; color: var(--primary-strong); }
+  .act.danger { background: var(--red-bg); border-color: transparent; color: var(--red); }
+  .ops { display: inline-flex; align-items: center; }
+  .ops a { padding: 0 9px; border-right: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--fg-2); }
+  .ops a:first-child { padding-left: 0; } .ops a:last-child { border-right: none; padding-right: 0; }
+
+  /* tokens table */
+  table.tok { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  table.tok th, table.tok td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); }
+  table.tok th { color: var(--fg-3); font-weight: 500; font-size: 12.5px; background: var(--surface-sunken); }
+  table.tok td code { font-family: var(--font-mono); font-size: 12px; color: var(--primary-strong); }
+  table.tok .sample { width: 60px; }
+
+  /* mini timeline */
+  .tl { display: flex; flex-direction: column; }
+  .tl .node { display: flex; gap: 12px; }
+  .tl .pt { width: 11px; height: 11px; border-radius: 50%; margin-top: 3px; flex: 0 0 11px; }
+  .tl .pt.done { background: var(--green); } .tl .pt.cur { background: var(--red); box-shadow: 0 0 0 4px var(--red-bg); } .tl .pt.todo { background: #fff; box-shadow: inset 0 0 0 1.5px var(--border); }
+  .tl .rail { display: flex; flex-direction: column; align-items: center; }
+  .tl .line { width: 2px; flex: 1; background: var(--border); margin: 2px 0; min-height: 16px; }
+  .tl .node.done .line { background: var(--green); }
+  .tl .ct { padding-bottom: 14px; }
+  .tl .ct .nm { font-size: 13px; font-weight: 600; } .tl .node.todo .nm { color: var(--fg-3); }
+  .tl .ct .mt { font-size: 11.5px; color: var(--fg-3); }
+
+  .do-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .do, .dont { border-radius: var(--radius-md); padding: 16px 18px; font-size: 13.5px; }
+  .do { background: var(--green-bg); } .dont { background: var(--red-bg); }
+  .do h4, .dont h4 { font-size: 13px; margin-bottom: 8px; }
+  .do h4 { color: var(--green); } .dont h4 { color: var(--red); }
+  .do ul, .dont ul { list-style: none; } .do li, .dont li { padding: 4px 0 4px 18px; position: relative; color: var(--fg-2); }
+  .do li::before { content: "✓"; position: absolute; left: 0; color: var(--green); }
+  .dont li::before { content: "✕"; position: absolute; left: 0; color: var(--red); }
+
+  .kit-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--primary-strong); margin-top: 6px; }
+  @media print { .toc { display: none; } .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc">
+    <div class="brand"><span class="logo">厘</span>贩厘云 TMS</div>
+    <div class="sub">设计规范 v1 · A 清爽专业</div>
+    <a href="#s1">一、整体设计原则</a>
+    <a href="#s2">二、品牌与视觉气质</a>
+    <a href="#s3">三、颜色规范</a>
+    <a href="#s4">四、字体与字号</a>
+    <a href="#s5">五、间距 / 圆角 / 阴影 / 栅格</a>
+    <a href="#s6">六、基础组件</a>
+    <a href="#s7">七、业务组件</a>
+    <a href="#s8">八、表格规范</a>
+    <a href="#s9">九、表单规范</a>
+    <a href="#s10">十、页面模板</a>
+    <a href="#s11">十一、移动端 H5 规范</a>
+    <a href="#s12">十二、设计禁忌</a>
+    <a href="#s13">十三、给前端 / Bolt 的摘要</a>
+  </nav>
+
+  <main class="main">
+
+    <section id="s1">
+      <h2><span class="n">01</span>整体设计原则</h2>
+      <p class="lead">贩厘云 TMS 是面向开单员、客服、调度、仓管、财务、老板的物流运输管理后台。一切设计服务于「看得清、点得到、学得快、不出错」。</p>
+      <ul class="rules">
+        <li><b>操作显性</b>：核心操作与「下一步动作」是带文字的常驻按钮；不藏在 hover、不靠右键、不用纯图标。</li>
+        <li><b>高信息密度</b>：一屏尽量多信息，但靠对齐、留白、分组、字重建立层级，密而不乱。</li>
+        <li><b>低学习成本</b>：同类元素到处一致；状态颜色全局统一；术语贴近业务习惯（运单 / 批次 / 回单 / 调度）。</li>
+        <li><b>状态驱动</b>：每条运单都有明确状态与「此刻该做什么」，界面替用户判断下一步。</li>
+        <li><b>专业可靠、轻科技感、不炫酷</b>：克制的橙 + 暖中性 + 细边分层；柔性体现在圆角与语气，而非重渐变或花哨动效。</li>
+        <li><b>数据可信</b>：金额 / 数量 / 编号用等宽数字、右对齐，便于比对核账。</li>
+      </ul>
+    </section>
+
+    <section id="s2">
+      <h2><span class="n">02</span>品牌与视觉气质</h2>
+      <p class="lead">同一套 token，两种气质，按场景选择。</p>
+      <div class="grid2">
+        <div class="ex">
+          <h3 style="margin-top:0">A · 清爽专业（主方向）</h3>
+          <p class="note">白底中性灰、橙色单一动作色、顶部导航、舒适行高。彩色卡片 = 顶部微晕 + 语义色数字、无图标。用于绝大多数后台页面。</p>
+        </div>
+        <div class="ex" style="background:linear-gradient(125deg,#FBDAC4 0%,#FBE7DA 30%,var(--surface) 64%)">
+          <h3 style="margin-top:0">B · 暖性科技</h3>
+          <p class="note">右上角暖光晕染背景、彩色图标贴块的柔性卡片、橙色用得稍多。用于工作台、司机端等需要亲和力的场景。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s3">
+      <h2><span class="n">03</span>颜色规范</h2>
+      <p class="lead">主色暖橙 + 暖中性灰白 + 六类语义色。语义色「字 + 浅底」成对，永远用浅底深字 + 圆点的标签形态，不用高饱和实底块。</p>
+
+      <h3>主色 · 暖橙 scale</h3>
+      <div class="sw-grid">
+        <div class="sw"><div class="c" style="background:var(--orange-50)"></div><div class="m"><b>50</b><code>#FDF3EC</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-100)"></div><div class="m"><b>100 浅底</b><code>#FBEADF</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-300)"></div><div class="m"><b>300</b><code>#F2B68C</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-500)"></div><div class="m"><b>500 主色</b><code>#E0601E</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-600)"></div><div class="m"><b>600 hover/字</b><code>#C8500F</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--orange-800)"></div><div class="m"><b>800</b><code>#87370D</code></div></div>
+      </div>
+      <p class="cap">主按钮用 500 压白字；浅底上的橙字用 600 保证对比度；100 作选中行 / 标签底 / hero 微晕。</p>
+
+      <h3>中性 · 暖灰白</h3>
+      <div class="sw-grid">
+        <div class="sw"><div class="c" style="background:var(--neutral-0);border-bottom:1px solid var(--border)"></div><div class="m"><b>0 卡片</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-50)"></div><div class="m"><b>50 页底</b><code>#F4F5F6</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-100)"></div><div class="m"><b>100 分隔</b><code>#EEF0F1</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-200)"></div><div class="m"><b>200 边框</b><code>#E8EAEC</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-400)"></div><div class="m"><b>400 占位</b><code>#9AA0A7</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-600)"></div><div class="m" style="color:#fff"><b style="color:#fff">600 正文</b><code style="color:#ccc">#585E66</code></div></div>
+        <div class="sw"><div class="c" style="background:var(--neutral-900)"></div><div class="m" style="color:#fff"><b style="color:#fff">900 标题</b><code style="color:#ccc">#1C1D1F</code></div></div>
+      </div>
+
+      <h3>语义色（字 + 浅底）</h3>
+      <div class="sem">
+        <div class="item"><div class="lbl">蓝 · 待处理 / 信息</div><span class="tag blue"><span class="dot"></span>待调度</span></div>
+        <div class="item"><div class="lbl">绿 · 成功 / 已签收</div><span class="tag green"><span class="dot"></span>已签收</span></div>
+        <div class="item"><div class="lbl">橙 · 进行中 / 品牌</div><span class="tag orange"><span class="dot"></span>运输中</span></div>
+        <div class="item"><div class="lbl">红 · 异常 / 错误</div><span class="tag red"><span class="dot"></span>异常</span></div>
+        <div class="item"><div class="lbl">紫 · 特殊 / 待提货</div><span class="tag purple"><span class="dot"></span>待提货</span></div>
+        <div class="item"><div class="lbl">黄 · 待审核 / 超时</div><span class="tag yellow"><span class="dot"></span>待审核</span></div>
+        <div class="item"><div class="lbl">灰 · 中性 / 待回</div><span class="tag gray"><span class="dot"></span>待回</span></div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="n">04</span>字体与字号</h2>
+      <p class="lead">中文 Noto Sans SC，数字 / 拉丁 IBM Plex Sans（等宽数字），编号占位 IBM Plex Mono。后台密度下正文 14px 为基准，最小 12.5px。</p>
+      <div class="ex">
+        <div style="font-size:22px;font-weight:600">页面主标题 H1 · 22 / 600 — 运单管理</div>
+        <div style="font-size:18px;font-weight:600;margin-top:10px">区块标题 H2 · 18 / 600 — 寄方信息</div>
+        <div style="font-size:15px;font-weight:600;margin-top:10px">小节标题 H3 · 15 / 600 — 货物信息</div>
+        <div style="font-size:14px;color:var(--fg-2);margin-top:10px">正文 / 表格 Base · 14 / 400 — 上海 → 杭州，日用百货 120 件</div>
+        <div style="font-size:12.5px;color:var(--fg-3);margin-top:10px">标签 / 表头 XS · 12.5 — 运单号　客户　线路</div>
+        <div class="ds-num" style="font-size:27px;font-weight:600;margin-top:10px">大数字 · 27 / 600 等宽 — ¥1,345,092.03</div>
+      </div>
+      <ul class="rules">
+        <li>金额 / 数量 / 运单号 / 时间一律加 <code>font-variant-numeric: tabular-nums</code>，数值列右对齐。</li>
+        <li>1920×1080 大屏展示场景文字 ≥ 24px；后台密集场景正文 14px、辅助 12.5px。</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2><span class="n">05</span>间距 / 圆角 / 阴影 / 栅格</h2>
+      <h3>间距（4 的倍数）</h3>
+      <div class="ex"><div class="row" style="align-items:flex-end">
+        <div style="text-align:center"><div style="width:4px;height:4px;background:var(--orange-300);margin:0 auto"></div><div class="cap">4</div></div>
+        <div style="text-align:center"><div style="width:8px;height:8px;background:var(--orange-300);margin:0 auto"></div><div class="cap">8</div></div>
+        <div style="text-align:center"><div style="width:12px;height:12px;background:var(--orange-300);margin:0 auto"></div><div class="cap">12</div></div>
+        <div style="text-align:center"><div style="width:16px;height:16px;background:var(--orange-400);margin:0 auto"></div><div class="cap">16</div></div>
+        <div style="text-align:center"><div style="width:24px;height:24px;background:var(--orange-400);margin:0 auto"></div><div class="cap">24</div></div>
+        <div style="text-align:center"><div style="width:32px;height:32px;background:var(--orange-500);margin:0 auto"></div><div class="cap">32</div></div>
+      </div></div>
+      <h3>圆角 & 阴影</h3>
+      <div class="ex"><div class="row">
+        <div style="width:90px;height:54px;background:var(--surface);border:1px solid var(--border);border-radius:6px"></div>
+        <div style="width:90px;height:54px;background:var(--surface);border:1px solid var(--border);border-radius:9px"></div>
+        <div style="width:90px;height:54px;background:var(--surface);border:1px solid var(--border);border-radius:16px"></div>
+        <div style="width:90px;height:54px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-sm)"></div>
+        <div style="width:90px;height:54px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-md)"></div>
+        <div style="width:90px;height:54px;background:var(--surface);border-radius:9px;box-shadow:var(--shadow-lg)"></div>
+      </div>
+      <p class="cap">6 按钮/输入 · 9 卡片/面板 · 16 柔性彩卡　|　sm 卡片 · md 浮层 · lg 弹窗/抽屉</p></div>
+      <ul class="rules">
+        <li><b>栅格</b>：内容区最大 ~1280；后台多采用「顶部导航 + 全宽内容」或「左侧导航 + 内容」。卡片间距 16，区块间距 20–24。</li>
+        <li><b>分层优先用边框</b>，阴影克制；只有真正的浮层（弹窗、抽屉、下拉）才用中/大阴影。</li>
+      </ul>
+    </section>
+
+    <section id="s6">
+      <h2><span class="n">06</span>基础组件</h2>
+
+      <h3>按钮</h3>
+      <div class="ex"><div class="row">
+        <button class="btn primary">提交下单</button>
+        <button class="btn outline">提交下单</button>
+        <button class="btn">编辑</button>
+        <button class="btn ghost">导出</button>
+        <button class="btn primary" style="background:var(--red);border-color:var(--red);box-shadow:none">删除</button>
+        <button class="btn disabled">不可用</button>
+        <button class="btn sm">小按钮</button>
+      </div>
+      <p class="cap">主操作填充橙；次操作描边/幽灵；危险操作红。一个区域只有一个主按钮。</p></div>
+
+      <h3>输入框 / 下拉 / 日期</h3>
+      <div class="ex"><div class="row">
+        <span class="field"><span class="ph">请输入运单号</span></span>
+        <span class="field focus">上海 / 上海市 / 闵行区</span>
+        <span class="field">寄方付 <span style="margin-left:auto;color:var(--fg-3)">▾</span></span>
+        <span class="field"><span class="ph">请选择货好时间</span> <span style="margin-left:auto;color:var(--fg-3)">▾</span></span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><span class="field err"><span class="ph">请选择目的地</span></span><div class="errmsg">请填写目的地，用于计算运费与时效</div></div>
+      </div>
+      <p class="cap">默认 / 聚焦（橙环）/ 下拉 / 校验错误（红环 + 红字说明）。控件高 34，圆角 6。</p></div>
+
+      <h3>Tab / 标签 / 状态</h3>
+      <div class="ex"><div class="row">
+        <span class="tag orange"><span class="dot"></span>运输中</span>
+        <span class="tag green"><span class="dot"></span>已签收</span>
+        <span class="tag gray"><span class="dot"></span>待回</span>
+        <span class="req-pill">必填</span>
+      </div></div>
+
+      <h3>弹窗 / 抽屉 / 空状态</h3>
+      <ul class="rules">
+        <li><b>弹窗 Modal</b>：用于聚焦的确认/小表单。居中、最大阴影、半透明遮罩；标题 + 内容 + 底部右对齐操作（取消 + 主操作）。</li>
+        <li><b>抽屉 Drawer</b>：用于详情/长表单的侧滑查看，不打断列表上下文。右侧滑入，宽 480–720，底部固定操作栏。</li>
+        <li><b>空状态</b>：居中插画占位 + 一句说明 + 一个主操作。例：「还没有运单，点「新建运单」开始」。不要只留一片空白。</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <h2><span class="n">07</span>业务组件</h2>
+      <p class="lead">物流业务的状态语言要全局统一。所有状态用同一套语义色标签；每行都给出「下一步动作」。</p>
+
+      <h3>状态体系（运单 / 批次 / 审核 / 回单 / 异常）</h3>
+      <div class="ex">
+        <p class="cap" style="margin:0 0 8px">运单状态</p>
+        <div class="row">
+          <span class="tag blue"><span class="dot"></span>待调度</span>
+          <span class="tag purple"><span class="dot"></span>待提货</span>
+          <span class="tag orange"><span class="dot"></span>运输中</span>
+          <span class="tag green"><span class="dot"></span>已签收</span>
+          <span class="tag red"><span class="dot"></span>异常</span>
+        </div>
+        <p class="cap" style="margin:14px 0 8px">回单 / 审核状态</p>
+        <div class="row">
+          <span class="tag gray"><span class="dot"></span>待回</span>
+          <span class="tag green"><span class="dot"></span>已回</span>
+          <span class="tag yellow"><span class="dot"></span>待审核</span>
+          <span class="tag green"><span class="dot"></span>已审核</span>
+          <span class="tag yellow"><span class="dot"></span>待回 6 天</span>
+        </div>
+      </div>
+
+      <h3>下一步动作 & 操作列</h3>
+      <div class="ex"><div class="row">
+        <button class="act go">去调度 ›</button>
+        <button class="act go">生成对账 ›</button>
+        <button class="act danger">处理异常 ›</button>
+        <button class="act">查看轨迹</button>
+        <span style="width:24px"></span>
+        <span class="ops"><a>详情</a><a>编辑</a></span>
+      </div>
+      <p class="cap">「下一步动作」= 淡橙底文字按钮（异常用红底）；「操作列」= 文字链接，分隔线相隔。全部常驻、带文字。</p></div>
+
+      <h3>节点轨迹</h3>
+      <div class="ex"><div class="tl">
+        <div class="node done"><div class="rail"><div class="pt done"></div><div class="line"></div></div><div class="ct"><div class="nm">已提货</div><div class="mt">05-27 14:05 · 宁波·美的仓</div></div></div>
+        <div class="node done"><div class="rail"><div class="pt done"></div><div class="line"></div></div><div class="ct"><div class="nm">运输中</div><div class="mt">05-28 08:20 · 途经杭州中转</div></div></div>
+        <div class="node cur"><div class="rail"><div class="pt cur"></div><div class="line"></div></div><div class="ct"><div class="nm" style="color:var(--red)">异常上报 · 货损</div><div class="mt">05-28 19:30 · 武汉收货点</div></div></div>
+        <div class="node todo"><div class="rail"><div class="pt todo"></div></div><div class="ct"><div class="nm">待签收</div><div class="mt">预计 05-29</div></div></div>
+      </div>
+      <p class="cap">绿 = 已完成、红+光晕 = 当前/异常、空心 = 未发生；连接线已完成段为绿、未来段为灰。</p></div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="n">08</span>表格规范</h2>
+      <ul class="rules">
+        <li><b>字段展示</b>：主字段（运单号）加粗；副信息（件重）作小灰字第二行。数值列右对齐 + 等宽数字。</li>
+        <li><b>列宽</b>：运单号/金额等定宽；客户/线路弹性；操作列定宽靠右。文本超长省略号 + hover 气泡显全。</li>
+        <li><b>固定列</b>：左固定勾选 + 运单号，右固定「下一步动作 + 操作」，中间横向滚动。</li>
+        <li><b>表头</b>：浅底、12.5px、灰字、不换行；行高 52（舒适）/ 44（紧凑）；行 hover 浅灰、选中浅橙底。</li>
+        <li><b>筛选区</b>：表格上方一行——状态/客户/日期下拉 + 搜索框，右侧批量操作 + 导出 + 主操作。</li>
+        <li><b>批量操作</b>：勾选后顶部出现「已选 N 项」+ 批量动作；不靠隐藏菜单。</li>
+        <li><b>分页</b>：右下「‹ 1 2 3 … 86 ›」+ 左下「已选 / 共 N 条」；分页必须完整可见、不被裁切。</li>
+      </ul>
+      <p class="note">完整示例见 UI 套件「运单管理」。 <a class="kit-link" href="TMS 设计方向.html">→ 打开 UI 套件画布</a></p>
+    </section>
+
+    <section id="s9">
+      <h2><span class="n">09</span>表单规范</h2>
+      <ul class="rules">
+        <li><b>分组</b>：按业务卡片分组（寄方 / 收方 / 运单信息 / 增值服务），每组一标题 + 一句说明。</li>
+        <li><b>必填</b>：标签后加橙色「必填」小标签；不用易漏的红星。</li>
+        <li><b>说明文案</b>：在字段下方给灰字提示其作用（如「重量影响派车取货」）。</li>
+        <li><b>校验</b>：失焦即校验，错误态红环 + 字段下红字具体原因；不要只在提交时弹一堆。</li>
+        <li><b>底部操作栏</b>：固定在表单底部，右对齐——取消 / 存草稿 / （打印）/ 提交（主）；左侧可放「自动保存」「预估运费」等辅助信息。</li>
+        <li><b>多列</b>：一行最多 4 列短字段；地址等长字段跨列。</li>
+      </ul>
+      <p class="note">完整示例见 UI 套件「单票寄件 / 下单」。</p>
+    </section>
+
+    <section id="s10">
+      <h2><span class="n">10</span>页面模板</h2>
+      <ul class="rules">
+        <li><b>列表页</b>：页头(标题+概览+主操作) → KPI 概览条 → 筛选区 → 表格 → 分页。</li>
+        <li><b>详情页</b>：面包屑 → 头部(编号+状态+下一步动作) → 左主区(基本信息 / 节点轨迹) + 右栏(状态 / 异常 / 费用)。</li>
+        <li><b>表单页</b>：面包屑 → 标题 → 分组卡片 → 底部固定操作栏。</li>
+        <li><b>工作台</b>：问候 → AI 查询入口 → 重要待办（可点的彩色卡，含「去处理」类动作）。</li>
+        <li><b>H5 页</b>：状态栏 → 导航 → 内容卡 → 底部固定主按钮。</li>
+      </ul>
+      <p class="note">五类模板均已在画布实现（A 含 AI 工作台 / 列表 / 详情 / 下单 / H5）。 <a class="kit-link" href="TMS 设计方向.html">→ 打开 UI 套件画布</a></p>
+    </section>
+
+    <section id="s11">
+      <h2><span class="n">11</span>移动端 H5 规范（司机回单）</h2>
+      <ul class="rules">
+        <li><b>极简口语</b>：一屏一件事，短句、给安全感。例「拍张签收照片就好，30 秒搞定」「辛苦啦张师傅 🙏」。</li>
+        <li><b>大命中区</b>：主按钮高 52，最小可点 44；底部固定主操作，拇指可及。</li>
+        <li><b>流程</b>：选单（待回单列表 / 扫码）→ 拍照上传 → 确认提交 → 提交成功。每步可回退，进度清晰。</li>
+        <li><b>拍照即传</b>：大相机贴块 + 照片网格，提示拍清签字盖章；成功页给回执 + 「继续下一单」。</li>
+        <li><b>语义色一致</b>：与桌面同一套（待回单橙、已签收绿、异常红）。</li>
+      </ul>
+      <p class="note">完整四屏见 UI 套件「移动端 H5 · 司机回单」。</p>
+    </section>
+
+    <section id="s12">
+      <h2><span class="n">12</span>设计禁忌</h2>
+      <div class="do-grid">
+        <div class="do">
+          <h4>应该这样</h4>
+          <ul>
+            <li>操作与下一步动作常驻、带文字</li>
+            <li>状态用统一语义色标签</li>
+            <li>金额数量等宽数字、右对齐</li>
+            <li>必填用橙色「必填」小标签</li>
+            <li>密度高但有清晰层级与留白</li>
+            <li>橙色克制，只给品牌与关键动作</li>
+          </ul>
+        </div>
+        <div class="dont">
+          <h4>不要这样</h4>
+          <ul>
+            <li>纯图标按钮 / 操作藏 hover / 右键菜单</li>
+            <li>满屏渐变、蓝紫渐变、毛玻璃炫技</li>
+            <li>高饱和实底色块当状态</li>
+            <li>大面积留白却信息稀疏（后台要高效）</li>
+            <li>多个主按钮抢焦点</li>
+            <li>桌面后台滥用 emoji / 圆润卡通风</li>
+            <li>未约束尺寸的超大图标</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="s13">
+      <h2><span class="n">13</span>给前端 / Bolt 的摘要</h2>
+      <p class="lead">引入 <code>colors_and_type.css</code> 后直接使用以下 token。完整组件参考 UI 套件源码（<code>tms-*.jsx</code>）。</p>
+      <table class="tok">
+        <thead><tr><th class="sample">示例</th><th>用途</th><th>Token</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td class="sample"><span style="display:inline-block;width:40px;height:20px;border-radius:4px;background:var(--orange-500)"></span></td><td>主色 / 主按钮</td><td><code>--primary</code></td><td>#E0601E</td></tr>
+          <tr><td class="sample"><span style="display:inline-block;width:40px;height:20px;border-radius:4px;background:var(--orange-100)"></span></td><td>选中 / 标签底 / 微晕</td><td><code>--primary-tint</code></td><td>#FBEADF</td></tr>
+          <tr><td class="sample"><span style="display:inline-block;width:40px;height:20px;border-radius:4px;background:var(--neutral-50);border:1px solid var(--border)"></span></td><td>页面背景</td><td><code>--bg-page</code></td><td>#F4F5F6</td></tr>
+          <tr><td class="sample"><span style="display:inline-block;width:40px;height:20px;border-radius:4px;background:#fff;border:1px solid var(--border)"></span></td><td>卡片 / 表面</td><td><code>--surface</code></td><td>#FFFFFF</td></tr>
+          <tr><td class="sample"><span style="display:inline-block;width:40px;height:20px;border-radius:4px;background:var(--neutral-200)"></span></td><td>边框</td><td><code>--border</code></td><td>#E8EAEC</td></tr>
+          <tr><td class="sample" style="color:var(--neutral-900);font-weight:700">字</td><td>一级文字</td><td><code>--fg-1</code></td><td>#1C1D1F</td></tr>
+          <tr><td class="sample" style="color:var(--fg-2)">字</td><td>二级文字</td><td><code>--fg-2</code></td><td>#585E66</td></tr>
+          <tr><td class="sample" style="color:var(--fg-3)">字</td><td>三级 / 占位</td><td><code>--fg-3</code></td><td>#9AA0A7</td></tr>
+          <tr><td class="sample"><span class="tag blue" style="height:18px"><span class="dot"></span></span></td><td>蓝 待处理</td><td><code>--blue / --blue-bg</code></td><td>#1D6FD6 / #E9F1FD</td></tr>
+          <tr><td class="sample"><span class="tag green" style="height:18px"><span class="dot"></span></span></td><td>绿 成功</td><td><code>--green / --green-bg</code></td><td>#1F8A4C / #E6F4EA</td></tr>
+          <tr><td class="sample"><span class="tag red" style="height:18px"><span class="dot"></span></span></td><td>红 异常</td><td><code>--red / --red-bg</code></td><td>#D03A2F / #FCE9E7</td></tr>
+          <tr><td class="sample"><span class="tag purple" style="height:18px"><span class="dot"></span></span></td><td>紫 特殊</td><td><code>--purple / --purple-bg</code></td><td>#6D45C9 / #EFEAFB</td></tr>
+          <tr><td class="sample"><span class="tag yellow" style="height:18px"><span class="dot"></span></span></td><td>黄 待审核</td><td><code>--yellow / --yellow-bg</code></td><td>#9A6B00 / #FBF1D6</td></tr>
+          <tr><td class="sample">Aa</td><td>中文字体</td><td><code>--font-sans</code></td><td>Noto Sans SC …</td></tr>
+          <tr><td class="sample ds-num">12</td><td>数字字体（等宽）</td><td><code>--font-num</code></td><td>IBM Plex Sans</td></tr>
+          <tr><td class="sample">14</td><td>正文字号</td><td><code>--text-base</code></td><td>14px</td></tr>
+          <tr><td class="sample">6/9</td><td>圆角 按钮/卡片</td><td><code>--radius-sm / --radius-md</code></td><td>6px / 9px</td></tr>
+          <tr><td class="sample">34</td><td>控件高 / 行高</td><td><code>--control-h / --row-h</code></td><td>34px / 52px</td></tr>
+        </tbody>
+      </table>
+      <ul class="rules">
+        <li>所有状态走语义色标签组件；所有操作/下一步动作走带文字按钮组件。</li>
+        <li>金额 / 数量 / 编号统一 <code>.ds-num</code>（tabular-nums）。</li>
+        <li>必填用 <code>.req-pill</code>「必填」标签；校验错误用红环 + 字段下红字。</li>
+        <li>生产环境图标直接引入 <code>lucide</code> / <code>lucide-react</code>，stroke 2、尺寸 14–20。</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>

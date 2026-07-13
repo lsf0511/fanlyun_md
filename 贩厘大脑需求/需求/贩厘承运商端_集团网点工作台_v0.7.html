@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>贩厘承运商端 · 集团 + 网点 工作台 v0.7</title>
+<style>
+  :root {
+    --bg: #F3F4F6; --ink: #1F2937; --muted: #6B7280; --border: #E5E7EB;
+    --group: #1E40AF; --group-bg: #DBEAFE;
+    --branch: #0D9488; --branch-bg: #CCFBF1;
+    --highlight: #FF6B35;
+    --new07: #DC2626; --new07-bg: #FEE2E2;
+    --ai08: #6366F1; --ai08-bg: #E0E7FF;
+    --plus: #D97706; --plus-bg: #FEF3C7;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; padding: 20px; background: var(--bg); color: var(--ink); line-height: 1.4; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+  .subtitle code { background: white; padding: 1px 4px; border: 1px solid var(--border); border-radius: 3px; }
+
+  .role-tabs { display: flex; gap: 4px; background: white; border-radius: 100px; padding: 4px; margin-bottom: 12px; width: fit-content; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .role-tab { border: none; background: transparent; padding: 10px 22px; border-radius: 100px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; }
+  .role-tab .v07-badge { background: var(--new07); color: white; padding: 1px 6px; border-radius: 8px; font-size: 9px; }
+  .role-tab .ai-badge { background: var(--ai08); color: white; padding: 1px 6px; border-radius: 8px; font-size: 9px; }
+  .role-tab.active.group { background: var(--group); color: white; }
+  .role-tab.active.branch { background: var(--branch); color: white; }
+  .role-tab.active .v07-badge { background: rgba(255,255,255,0.3); }
+  .role-tab.active .ai-badge { background: rgba(255,255,255,0.3); }
+
+  .common-note { background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 6px; font-size: 12px; margin-bottom: 16px; }
+  .common-note strong { color: var(--ink); }
+  .common-note .key { color: var(--new07); font-weight: 600; }
+  .common-note .key2 { color: var(--ai08); font-weight: 600; }
+
+  .relationship { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+  .rel-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+  .rel-diagram { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+  .rel-box { padding: 10px 14px; border-radius: 8px; border: 2px solid; min-width: 140px; }
+  .rel-box.group { border-color: var(--group); background: var(--group-bg); }
+  .rel-box.branch { border-color: var(--branch); background: var(--branch-bg); }
+  .rel-box .name { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+  .rel-box .meta { color: var(--muted); font-size: 11px; }
+  .rel-arrow { color: var(--muted); font-size: 18px; }
+  .rel-branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+
+  .browser { background: white; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 24px; }
+  .browser-bar { background: #F9FAFB; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .browser-dots { display: flex; gap: 5px; }
+  .browser-dots span { width: 10px; height: 10px; border-radius: 50%; background: #E5E7EB; }
+  .browser-dots span:nth-child(1) { background: #FECACA; }
+  .browser-dots span:nth-child(2) { background: #FDE68A; }
+  .browser-dots span:nth-child(3) { background: #BBF7D0; }
+  .browser-url { flex: 1; background: white; border-radius: 4px; padding: 4px 10px; color: var(--muted); font-family: 'SF Mono', Consolas, monospace; font-size: 11px; }
+  .browser-url .role-path { color: var(--ink); font-weight: 600; }
+  .browser-scope { background: white; border-radius: 4px; padding: 3px 10px; font-size: 11px; color: var(--muted); border: 1px solid var(--border); }
+  .browser-scope .group-name { color: var(--group); font-weight: 600; }
+  .browser-scope .branch-name { color: var(--branch); font-weight: 600; }
+
+  .app { display: grid; grid-template-columns: 210px 1fr; min-height: 600px; }
+  .app-side { background: #FAFBFC; border-right: 1px solid var(--border); padding: 16px 0; }
+  .app-side-brand { padding: 0 16px 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .brand-logo { width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; }
+  .brand-logo.group { background: linear-gradient(135deg, #1E40AF, #3B82F6); }
+  .brand-logo.branch { background: linear-gradient(135deg, #0D9488, #14B8A6); }
+  .app-side-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px 4px; font-weight: 600; }
+  .app-side-section.ai { color: var(--ai08); }
+  .app-side-section.mvp { color: var(--new07); }
+  .app-side-item { padding: 7px 16px; font-size: 13px; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 8px; border-left: 3px solid transparent; }
+  .app-side-item:hover { background: var(--bg); }
+  .app-side-item.active { background: rgba(255,107,53,0.08); border-left-color: var(--highlight); font-weight: 600; }
+  .app-side-item.new07 { background: var(--new07-bg); border-left-color: var(--new07); }
+  .app-side-item.new07.active { font-weight: 600; }
+  .app-side-item.ai08 { background: var(--ai08-bg); border-left-color: var(--ai08); }
+  .app-side-item.disabled { opacity: 0.4; cursor: not-allowed; }
+  .app-side-item .badge { margin-left: auto; background: #EF4444; color: white; font-size: 10px; padding: 0px 6px; border-radius: 8px; }
+  .app-side-item .badge.new { background: var(--new07); }
+  .app-side-item .badge.ai { background: var(--ai08); }
+  .app-side-item .badge.plus { background: var(--plus); }
+
+  .app-main { padding: 16px 20px; overflow: hidden; }
+  .app-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .app-topbar-title { font-size: 16px; font-weight: bold; }
+  .app-topbar-user { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .user-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; }
+  .user-avatar.group { background: var(--group); }
+  .user-avatar.branch { background: var(--branch); }
+  .role-label { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #FAFBFC; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+  .kpi.hero { background: linear-gradient(135deg, var(--group-bg), white); border-color: var(--group); }
+  .kpi.new07 { background: var(--new07-bg); border-color: var(--new07); }
+  .kpi.ai08 { background: var(--ai08-bg); border-color: var(--ai08); }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: bold; }
+  .kpi-delta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .kpi-delta.up { color: #059669; }
+  .kpi-delta.down { color: #DC2626; }
+  .kpi-delta.new07 { color: var(--new07); font-weight: 600; }
+  .kpi-delta.ai08 { color: var(--ai08); font-weight: 600; }
+
+  .widget-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .widget-row.even { grid-template-columns: 1fr 1fr; }
+  .widget { background: #FAFBFC; border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+  .widget.new07 { background: var(--new07-bg); border-color: var(--new07); }
+  .widget.ai08 { background: var(--ai08-bg); border-color: var(--ai08); }
+  .widget.group-hero { background: linear-gradient(135deg, var(--group-bg), white); border-color: var(--group); }
+  .widget-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .widget-title .more { font-size: 11px; color: var(--muted); cursor: pointer; }
+  .widget-title .badge-new07 { background: var(--new07); color: white; padding: 1px 6px; border-radius: 8px; font-size: 9px; margin-left: 4px; }
+  .widget-title .badge-ai08 { background: var(--ai08); color: white; padding: 1px 6px; border-radius: 8px; font-size: 9px; margin-left: 4px; }
+
+  .list-item { padding: 6px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: var(--bg); color: var(--muted); }
+  .tag.red { background: #FEE2E2; color: #DC2626; }
+  .tag.yellow { background: #FEF3C7; color: #92400E; }
+  .tag.green { background: #D1FAE5; color: #059669; }
+  .tag.blue { background: #DBEAFE; color: #2563EB; }
+  .tag.purple { background: #EDE9FE; color: #7C3AED; }
+
+  .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .quick-action { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; }
+  .quick-action.primary { background: var(--highlight); color: white; border-color: var(--highlight); }
+  .quick-action.new07 { background: var(--new07); color: white; border-color: var(--new07); }
+  .quick-action.ai08 { background: var(--ai08); color: white; border-color: var(--ai08); }
+  .quick-action.disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .or-gauge { display: flex; align-items: end; gap: 4px; height: 70px; margin: 6px 0; }
+  .or-bar { flex: 1; background: #DBEAFE; border-radius: 2px 2px 0 0; position: relative; display: flex; align-items: end; justify-content: center; padding-bottom: 4px; font-size: 10px; font-weight: bold; color: var(--group); }
+  .or-bar.warn { background: #FEF3C7; color: #92400E; }
+  .or-bar.bad { background: #FEE2E2; color: #DC2626; }
+  .or-bar.good { background: #D1FAE5; color: #059669; }
+  .or-labels { display: flex; gap: 4px; font-size: 10px; color: var(--muted); }
+  .or-labels span { flex: 1; text-align: center; }
+
+  .branch-card { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; }
+  .branch-card .bc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .branch-card .bc-name { font-weight: 600; }
+  .branch-card .bc-or { font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: bold; }
+  .branch-card .bc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; color: var(--muted); font-size: 11px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 10px; font-size: 11px; }
+  .form-cell { display: flex; flex-direction: column; gap: 2px; }
+  .form-cell label { color: var(--muted); font-size: 10px; }
+  .form-cell .val { background: white; border: 1px solid var(--border); border-radius: 3px; padding: 3px 6px; font-size: 11px; min-height: 18px; }
+  .form-cell .val.hot { border-color: var(--new07); background: #FFF7ED; }
+  .kbd { background: #1F2937; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-family: 'SF Mono', Consolas, monospace; }
+
+  .nl-input { background: white; border: 2px solid var(--ai08); border-radius: 8px; padding: 10px 12px; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .nl-input .icon { width: 22px; height: 22px; background: var(--ai08); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; }
+  .nl-input .placeholder { color: var(--muted); flex: 1; }
+
+  .spec { background: white; border-radius: 10px; padding: 20px; border: 1px solid var(--border); margin-bottom: 24px; }
+  .spec h3 { margin: 0 0 12px; font-size: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .spec-block { background: #FAFBFC; padding: 12px; border-radius: 6px; }
+  .spec-block.new07 { background: var(--new07-bg); border-left: 3px solid var(--new07); }
+  .spec-block.ai08 { background: var(--ai08-bg); border-left: 3px solid var(--ai08); }
+  .spec-block.plus { background: var(--plus-bg); border-left: 3px solid var(--plus); }
+  .spec-block-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .spec-block-title.new07 { color: var(--new07); }
+  .spec-block-title.ai08 { color: var(--ai08); }
+  .spec-block-title.plus { color: var(--plus); }
+  .spec-block ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.7; }
+  .spec-block code { background: white; border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; font-size: 11px; font-family: 'SF Mono', Consolas, monospace; }
+  .spec-block li.new07 { color: var(--new07); font-weight: 500; }
+  .spec-block li.ai08 { color: var(--ai08); font-weight: 500; }
+  .spec-role-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; color: white; font-size: 11px; font-weight: 600; margin-right: 8px; }
+  .spec-role-badge.group { background: var(--group); }
+  .spec-role-badge.branch { background: var(--branch); }
+
+  .role-page { display: none; }
+  .role-page.active { display: block; }
+</style>
+</head>
+<body>
+
+<h1>贩厘承运商端 · 总部 + 分支 工作台 v0.7（2026-06-03 重构）</h1>
+<p class="subtitle">独立 SPA · <code>carrier.fanli.com</code>（与平台后台 <code>admin.fanli.com</code> 完全分离）。<strong>2026-06-03 重构</strong>：总部 = <strong style="color:var(--group)">独立网点 + 集团管理权限</strong>（可下单 / 可接单 / 看全集团下钻），分支 = <strong style="color:var(--branch)">独立运营</strong>（互不可见）。</p>
+
+<div class="role-tabs">
+  <button class="role-tab group active" data-role="group">🏛 总部网点</button>
+  <button class="role-tab branch" data-role="branch">🏢 分支网点 <span class="v07-badge">v0.7 MVP</span> <span class="ai-badge">v0.8+ AI</span></button>
+</div>
+
+<div class="common-note">
+  <strong>权限模型（2026-06-03 重构）</strong>：① <strong style="color:var(--group)">总部 = 特殊网点 + 集团权限</strong>—— 本身是一个网点（有自营线路、可下单、可接单、可配载、可收银, 业务能力跟分支一样）；额外有集团管理权限：能下钻看所有分支数据 + 管网点 + 配集团价格表 + 互结对账；② <strong style="color:var(--branch)">分支网点 = 独立运营</strong>—— 只看自己, 看不到总部, 也看不到其他分支；③ <strong>货源大厅按自营线路过滤</strong>—— 每个网点只看自己 BranchRouteCapability 覆盖的线路, 不会出现"集团下其他网点能跑的单"。
+</div>
+
+<div class="relationship">
+  <div class="rel-title">组织关系（ER 已建模：CarrierGroup → Carrier → CarrierBranch + BranchRouteCapability + PriceTable · 新增 is_headquarter 字段）</div>
+  <div class="rel-diagram">
+    <div class="rel-box group">
+      <div class="name">🏛 阳明总部网点（青浦）</div>
+      <div class="meta">CarrierBranch · is_headquarter=true<br>自营线路：上海→北京<br><strong style="color:var(--group)">业务能力 + 集团权限</strong></div>
+    </div>
+    <div class="rel-arrow">↓ 下钻</div>
+    <div class="rel-branches">
+      <div class="rel-box branch"><div class="name">🏢 南通海安网点（分支）</div><div class="meta">自营线路：南通→杭州<br>独立运营 · 看不到总部 / 福州</div></div>
+      <div class="rel-box branch"><div class="name">🏢 福州网点（分支）</div><div class="meta">自营线路：福州→温州<br>独立运营 · 看不到总部 / 南通</div></div>
+      <div class="rel-box branch"><div class="name">🏢 厦门网点（分支）</div><div class="meta">自营线路：厦门→泉州<br>独立运营</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     集团总部工作台（只看不下单 · 经营驾驶舱 / 跨网点对比 / 网点管理）
+============================================================ -->
+<div class="role-page active" id="page-group">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">carrier.fanli.com<span class="role-path">/group/dashboard</span></div>
+      <div class="browser-scope">视角：<span class="group-name">🏛 阳明物流集团</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo group">FC</div>贩厘承运商端</div>
+        <div class="app-side-section">总部业务（同分支）</div>
+        <div class="app-side-item new07">📝 开单 / 接单 <span class="badge new">★</span></div>
+        <div class="app-side-item">📦 货源大厅（本网点线路） <span class="badge">12</span></div>
+        <div class="app-side-item">🚛 配载发车</div>
+        <div class="app-side-item">💰 财务对账</div>
+        <div class="app-side-section">集团管理（仅总部）</div>
+        <div class="app-side-item active">📊 集团驾驶舱（OR）</div>
+        <div class="app-side-item">📈 集团总览 + 下钻分支</div>
+        <div class="app-side-item">💹 三套利润口径</div>
+        <div class="app-side-item">🏢 网点管理 <span class="badge">3</span></div>
+        <div class="app-side-item">👥 总部账号 + 权限</div>
+        <div class="app-side-item">💰 集团价格表（下发）</div>
+        <div class="app-side-item">📋 线路能力地图</div>
+        <div class="app-side-section">集团财务（下钻）</div>
+        <div class="app-side-item">📑 集团对账汇总</div>
+        <div class="app-side-item">🤝 互结对账（跨承运商）</div>
+        <div class="app-side-item">💵 集团现金流总览</div>
+        <div class="app-side-section">v0.7+ 专线联盟</div>
+        <div class="app-side-item" style="background:var(--plus-bg);border-left-color:var(--plus)">🤝 异线代理联盟 <span class="badge" style="background:var(--plus)">v0.7+</span></div>
+        <div class="app-side-item" style="background:var(--plus-bg);border-left-color:var(--plus)">🚛 同线拼车联盟 <span class="badge" style="background:var(--plus)">v0.7+</span></div>
+        <div class="app-side-item" style="background:var(--plus-bg);border-left-color:var(--plus)">⚖️ 抛比字典管理 <span class="badge" style="background:var(--plus)">v0.7+</span></div>
+        <div class="app-side-section">报表 + 设置</div>
+        <div class="app-side-item">📊 集团报表中心</div>
+        <div class="app-side-item">⚙️ 集团设置</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">🏛 集团经营驾驶舱 · 阳明物流集团（8 网点 · 2026年5月）</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--group-bg);color:var(--group)">集团总经理</span>
+            <div class="user-avatar group">阳</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi hero">
+            <div class="kpi-label">★ OR Operating Ratio（国际通用）</div>
+            <div class="kpi-value" style="color:var(--group)">88.4%</div>
+            <div class="kpi-delta up">↓ 比上月降 1.6% · 行业优秀 < 90%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">单票贡献毛利（应计）</div>
+            <div class="kpi-value">¥142</div>
+            <div class="kpi-delta up">↑ 比上月 +¥8</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">净现金流（月）</div>
+            <div class="kpi-value">¥42.6万</div>
+            <div class="kpi-delta down">↓ 应收账款占用 ¥186万</div>
+          </div>
+          <div class="kpi ai08">
+            <div class="kpi-label">★ 异常审核积压</div>
+            <div class="kpi-value">12</div>
+            <div class="kpi-delta ai08">z-score 异常 · 待处理</div>
+          </div>
+        </div>
+
+        <div class="widget group-hero">
+          <div class="widget-title">★ 跨网点 OR 对比（行业标杆：OR < 90% 优秀 / 90-95% 良好 / > 95% 警戒）</div>
+          <div class="or-gauge">
+            <div class="or-bar good" style="height:65%">82.1<br>白云</div>
+            <div class="or-bar good" style="height:72%">85.6<br>闵行</div>
+            <div class="or-bar good" style="height:78%">88.2<br>海安</div>
+            <div class="or-bar" style="height:80%">89.4<br>启东</div>
+            <div class="or-bar warn" style="height:88%">92.3<br>如皋</div>
+            <div class="or-bar warn" style="height:90%">93.7<br>嘉兴</div>
+            <div class="or-bar bad" style="height:96%">96.8<br>厦门</div>
+            <div class="or-bar bad" style="height:100%">102.1<br>福州</div>
+          </div>
+          <div class="or-labels"><span>白云</span><span>闵行</span><span>海安</span><span>启东</span><span>如皋</span><span>嘉兴</span><span>厦门</span><span>福州</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">★ 福州网点 OR > 100% 意味着亏损经营，需要复盘成本 / 价格 / 客户结构</div>
+        </div>
+
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">网点列表速览 <span class="more">查看全部 8 网点 →</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div class="branch-card">
+                  <div class="bc-head"><span class="bc-name">广州白云</span><span class="bc-or" style="background:#D1FAE5;color:#059669">OR 82.1%</span></div>
+                  <div class="bc-stats"><span>开单 412</span><span>毛利 ¥18.2万</span><span>异动 0</span><span>SOD 拦截 0</span></div>
+                </div>
+                <div class="branch-card">
+                  <div class="bc-head"><span class="bc-name">上海闵行</span><span class="bc-or" style="background:#D1FAE5;color:#059669">OR 85.6%</span></div>
+                  <div class="bc-stats"><span>开单 380</span><span>毛利 ¥16.4万</span><span>异动 1</span><span>SOD 拦截 0</span></div>
+                </div>
+                <div class="branch-card">
+                  <div class="bc-head"><span class="bc-name">南通海安</span><span class="bc-or" style="background:#D1FAE5;color:#059669">OR 88.2%</span></div>
+                  <div class="bc-stats"><span>开单 256</span><span>毛利 ¥11.8万</span><span>异动 2</span><span>SOD 拦截 1</span></div>
+                </div>
+                <div class="branch-card">
+                  <div class="bc-head"><span class="bc-name">福州网点</span><span class="bc-or" style="background:#FEE2E2;color:#DC2626">OR 102.1%</span></div>
+                  <div class="bc-stats"><span>开单 168</span><span>毛利 -¥2.4万</span><span>异动 5</span><span>SOD 拦截 3</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="widget ai08">
+              <div class="widget-title">★ 三套利润口径并行（集团汇总 · 同一组数据 3 视角）<span class="badge-ai08">v0.8+</span></div>
+              <div class="list-item"><span>预计利润（各网点调度看 · 配载预估）</span><span style="color:var(--branch);font-weight:600">¥82.6万</span></div>
+              <div class="list-item"><span>应计利润（集团老板看 · 财务确认）</span><span style="color:var(--group);font-weight:600">¥72.4万</span></div>
+              <div class="list-item"><span>实收实付（财务看 · 现金口径）</span><span style="color:var(--ai08);font-weight:600">¥48.2万</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px">★ 预计 → 应计差额 ¥10.2万：配载过乐观 / 集团可下钻到单<br>★ 应计 → 实收差额 ¥24.2万：应收账款占用，关注账期</div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">★ 互结对账（跨承运商）<span class="more">详情 →</span></div>
+              <div class="list-item"><span>↔ 顺泰物流（落地配合作）</span><span class="tag green">已对平</span></div>
+              <div class="list-item"><span>↔ 通达运输（干线合作）</span><span class="tag yellow">差异 ¥3,200</span></div>
+              <div class="list-item"><span>↔ 圆通速运（厦门往返）</span><span class="tag green">已对平</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">★ 集团层面决策, 不是网点行为</div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">集团下发待办</div>
+              <div class="list-item"><span>价格表 v3 下发 6/8 网点确认</span><span class="tag yellow">进行中</span></div>
+              <div class="list-item"><span>福州网点经营复盘会议（OR警报）</span><span class="tag red">待安排</span></div>
+              <div class="list-item"><span>线路能力地图新增 3 条干线</span><span class="tag blue">本周</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口（业务 + 管理）</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">📝 开单（本网点）</button>
+                <button class="quick-action">📦 货源大厅</button>
+                <button class="quick-action">🏢 新增分支</button>
+                <button class="quick-action">💰 下发价格</button>
+                <button class="quick-action">📊 经营月报</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge group">总部网点</span>规格说明（独立网点 + 集团权限 · 2026-06-03 重构）</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>branch_*</code> 业务员/调度/财务（同分支）</li>
+          <li><code>carrier_group_owner</code> 集团老板（看全集团）</li>
+          <li><code>carrier_group_finance</code> 集团财务</li>
+          <li><code>carrier_group_ops</code> 集团运营</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由 / 域名</div>
+        <ul>
+          <li><code>carrier.fanli.com/branch/{hq_branch_id}</code></li>
+          <li>顶部菜单加「集团视角」入口</li>
+          <li>本质上是「分支工作台 + 集团管理 tab」</li>
+        </ul>
+      </div>
+      <div class="spec-block new07">
+        <div class="spec-block-title new07">★ v0.7 MVP 必加（架构必备）</div>
+        <ul>
+          <li class="new07">CarrierBranch.is_headquarter 字段</li>
+          <li class="new07">业务能力同分支（开单/接单/配载/收银）</li>
+          <li class="new07">货源大厅按本网点 BranchRouteCapability 过滤</li>
+          <li class="new07">网点管理（增删改 CarrierBranch）</li>
+          <li class="new07">总部账号 + 权限分配</li>
+        </ul>
+      </div>
+      <div class="spec-block plus">
+        <div class="spec-block-title plus">v0.7+ 集团管理增强</div>
+        <ul>
+          <li>集团总览 + 网点筛选下钻</li>
+          <li>集团价格表下发 + 网点价格表覆盖</li>
+          <li>互结对账（跨 Carrier · InterCarrierSettlement）</li>
+          <li>集团报表中心（应收账期 / 现金流）</li>
+        </ul>
+      </div>
+      <div class="spec-block plus" style="background:var(--plus-bg);">
+        <div class="spec-block-title plus">★ v0.7+ 专线联盟（新增）</div>
+        <ul>
+          <li><strong>A 异线代理</strong>：同城同园 + 代收代卸（吨位单价）</li>
+          <li><strong>B 同线拼车</strong>：相同路线 + 计费重量分摊（重抛比）</li>
+          <li>抛比字典（车型 / 货品类目）</li>
+          <li>联盟管理：成员、价格、互结对账</li>
+        </ul>
+      </div>
+      <div class="spec-block ai08">
+        <div class="spec-block-title ai08">★ v0.8+ AI 产品差异化</div>
+        <ul>
+          <li class="ai08">★ 经营驾驶舱 OR（国际标杆指标）</li>
+          <li class="ai08">★ 三套利润口径并行（预计/应计/实收实付）</li>
+          <li class="ai08">★ 跨网点异常预警（z-score · 抓亏损网点）</li>
+          <li class="ai08">★ 字典驱动毛利公式</li>
+        </ul>
+      </div>
+      <div class="spec-block" style="background:#FFF7ED;border-left:3px solid var(--highlight)">
+        <div class="spec-block-title" style="color:var(--highlight)">★ 数据可见性（关键设计）</div>
+        <ul>
+          <li><strong>总部业务员看自己</strong>（自己网点的运单 / 客户 / 价格）</li>
+          <li><strong>总部集团角色下钻看分支</strong>（汇总 + 筛选）</li>
+          <li><strong>分支看不到总部</strong>（独立运营）</li>
+          <li><strong>分支互不可见</strong>（南通看不到福州）</li>
+          <li>★ <strong>货源大厅按本网点线路过滤</strong>（不会出现"集团下其他网点能跑的单"）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     网点工作台（业务执行全功能 · 开单/配载/收银/对账）
+============================================================ -->
+<div class="role-page" id="page-branch">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">carrier.fanli.com<span class="role-path">/branch/dashboard</span></div>
+      <div class="browser-scope">视角：<span class="branch-name">🏢 阳明物流 · 广州白云网点</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo branch">FC</div>贩厘承运商端</div>
+        <div class="app-side-section mvp">★ 业务办理（MVP）</div>
+        <div class="app-side-item active new07">📝 独立开单 <span class="badge new">★</span></div>
+        <div class="app-side-item new07">📦 订单管理 <span class="badge new">12</span></div>
+        <div class="app-side-item">🔄 转运单</div>
+        <div class="app-side-item">📥 平台派单 <span class="badge">3</span></div>
+        <div class="app-side-item new07">📦 货源大厅 <span class="badge new">仅本网点线路</span></div>
+        <div class="app-side-section">完整 TMS（v0.7+）</div>
+        <div class="app-side-item">🚛 配载发车</div>
+        <div class="app-side-item">📍 到达卸车</div>
+        <div class="app-side-item">📤 送货签收</div>
+        <div class="app-side-item">📷 回单回收/发放</div>
+        <div class="app-side-item">📦 库存（发货/到货）</div>
+        <div class="app-side-section" style="color:var(--plus)">v0.7+ 专线联盟</div>
+        <div class="app-side-item" style="background:var(--plus-bg);border-left-color:var(--plus)">🤝 异线代理（代收/代卸）</div>
+        <div class="app-side-item" style="background:var(--plus-bg);border-left-color:var(--plus)">🚛 同线拼车（计费重分摊）</div>
+        <div class="app-side-section">财务（v0.7+）</div>
+        <div class="app-side-item">✅ 运单审核 <span class="badge">23</span></div>
+        <div class="app-side-item">💰 结算管理 7 类</div>
+        <div class="app-side-item">📑 网点对账 6 类</div>
+        <div class="app-side-item">💵 货款 / 收银 / 交账</div>
+        <div class="app-side-section ai">★ AI 智能化（v0.8+）</div>
+        <div class="app-side-item ai08">💬 NL 流水记录 <span class="badge ai">AI</span></div>
+        <div class="app-side-item ai08">🛡 智能风控 SOD <span class="badge ai">AI</span></div>
+        <div class="app-side-item ai08">🚛 智能配载 <span class="badge ai">AI</span></div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">🏢 网点工作台 · 业务办理（独立 TMS 全功能）</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--branch-bg);color:var(--branch)">网点 · 业务员</span>
+            <div class="user-avatar branch">张</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi new07"><div class="kpi-label">★ 今日开单（网点）</div><div class="kpi-value">14</div><div class="kpi-delta new07">v0.7 MVP 必加</div></div>
+          <div class="kpi"><div class="kpi-label">待装运单</div><div class="kpi-value">42</div><div class="kpi-delta down">8 滞留 ≥48h</div></div>
+          <div class="kpi"><div class="kpi-label">待审核运单</div><div class="kpi-value">23</div><div class="kpi-delta down">异常 2</div></div>
+          <div class="kpi"><div class="kpi-label">本网点 OR</div><div class="kpi-value" style="color:#059669">82.1%</div><div class="kpi-delta up">优秀 < 90%</div></div>
+        </div>
+
+        <div class="widget new07">
+          <div class="widget-title">★ 独立开单页（51 字段 = v2.0 三方开单 49 + 补 2 字段）<span class="badge-new07">v0.7 MVP</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+            <span><span class="kbd">F1</span> 收货人查重</span>
+            <span><span class="kbd">F4</span> 复制上一单</span>
+            <span><span class="kbd">F7</span> 提交</span>
+            <span><span class="kbd">F9</span> 暂存草稿</span>
+            <span style="margin-left:auto;color:var(--new07);font-weight:600">★ 80% 业务从这里进 · 现场订单</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-cell"><label>开单网点（自动）</label><div class="val">广州白云</div></div>
+            <div class="form-cell"><label>发货客户</label><div class="val hot">★ 阳明物流（新补）</div></div>
+            <div class="form-cell"><label>发货单位</label><div class="val hot">★ 阳明物流广州仓（新补）</div></div>
+            <div class="form-cell"><label>发货人/电话</label><div class="val">王经理 / 138****8821</div></div>
+            <div class="form-cell"><label>收货客户</label><div class="val">恒达南通分公司</div></div>
+            <div class="form-cell"><label>收货单位</label><div class="val">恒达南通仓库 A 区</div></div>
+            <div class="form-cell"><label>收货人/电话</label><div class="val">陈总 / 139****6612</div></div>
+            <div class="form-cell"><label>目的网点</label><div class="val">南通海安（本集团 ✓）</div></div>
+            <div class="form-cell"><label>送货方式</label><div class="val">送货上门</div></div>
+            <div class="form-cell"><label>件数/重量/体积</label><div class="val">28 件 / 412 kg / 1.8 m³</div></div>
+            <div class="form-cell"><label>货品/包装</label><div class="val">家具配件 / 木箱</div></div>
+            <div class="form-cell"><label>运费/提货/送货</label><div class="val">¥820 / ¥50 / ¥80</div></div>
+            <div class="form-cell"><label>代收货款</label><div class="val">¥0</div></div>
+            <div class="form-cell"><label>付款方式</label><div class="val">现付</div></div>
+            <div class="form-cell"><label>开票方式/税率</label><div class="val">不含税 / —</div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="quick-action primary">✓ 提交开单 (F7)</button>
+            <button class="quick-action">💾 暂存 (F9)</button>
+            <button class="quick-action">📋 复制上单 (F4)</button>
+            <button class="quick-action">🖨 打印</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">★ 字段全部沿用 v2.0「三方开单」习惯, 不重新学；目的网点会校验集团内 vs 跨承运商对接</div>
+        </div>
+
+        <div class="widget-row">
+          <div>
+            <div class="widget ai08">
+              <div class="widget-title">★ NL 自然语义流水记录 · 网点财务入口<span class="badge-ai08">v0.8+ AI</span></div>
+              <div class="nl-input"><div class="icon">AI</div><div class="placeholder">输入原话："客户阳明物流补 50 送货费 微信已收 用于 WB202606021014"</div></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">★ 一个输入框替代复杂表单 · 自动解析 8 字段 + 原话保留作审计</div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">今日开单流水 <span class="more">全部 →</span></div>
+              <div class="list-item"><span>WB202606021014 · 阳明 → 恒达南通</span><span class="tag green">已开单</span></div>
+              <div class="list-item"><span>WB202606021013 · 顺泰 → 福州仓</span><span class="tag yellow">待转运单</span></div>
+              <div class="list-item"><span>WB202606021012 · 圆通 → 厦门</span><span class="tag green">已转运</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">平台派单（顺位锁单）</div>
+              <div class="list-item"><span>HZ-NT-101 · 顺位 1 · 剩 4:21</span><span class="tag red">紧急</span></div>
+              <div class="list-item"><span>GZ-XM-203 · 顺位 2</span><span class="tag blue">等待</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">★ 平台业务和现场业务并行接</div>
+            </div>
+            <div class="widget ai08">
+              <div class="widget-title">★ SOD 风控（v0.8+）<span class="badge-ai08">AI</span></div>
+              <div class="list-item"><span>R1 开单 ≠ 审单</span><span class="tag green">通过</span></div>
+              <div class="list-item"><span>R5 收银 ≠ 出纳</span><span class="tag red">拦截 1</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">★ 跨角色强制隔离</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge branch">网点</span>规格说明（业务执行全功能 · v0.7 MVP + v0.7+ 完整 + v0.8+ AI）</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes（一个网点内多角色，集团可看汇总）</div>
+        <ul>
+          <li><code>branch_sales</code> 业务员（开单 / 跟单）</li>
+          <li><code>branch_dispatcher</code> 调度（配载 / 发车）</li>
+          <li><code>branch_finance</code> 财务（审核 / 结算 / 对账）</li>
+          <li><code>branch_cashier</code> 收银（收支 / 交账）</li>
+          <li><code>branch_manager</code> 网点负责人（看本网点全部 + 部分审批）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由 / 域名</div>
+        <ul>
+          <li><code>carrier.fanli.com/branch/dashboard</code></li>
+          <li>独立 SPA · 完整 TMS 全功能</li>
+          <li>同一登录入口 · 按 role_codes 渲染本网点工作台</li>
+        </ul>
+      </div>
+      <div class="spec-block new07">
+        <div class="spec-block-title new07">★ v0.7 MVP 必加（红色焦点）</div>
+        <ul>
+          <li class="new07">★ 独立开单 51 字段（v2.0 三方开单 49 + 补 2 字段）</li>
+          <li class="new07">★ F1 / F4 / F7 / F9 快捷键完整沿用</li>
+          <li class="new07">订单管理（外部接口推入 + 受理 + 转运单）</li>
+          <li class="new07">平台派单接单 + 顺位锁单交互</li>
+          <li class="new07">★ 货源大厅按 BranchRouteCapability 过滤（仅本网点能跑的线路）</li>
+        </ul>
+      </div>
+      <div class="spec-block plus">
+        <div class="spec-block-title plus">v0.7+ 完整 TMS 业务（5 段主流程）</div>
+        <ul>
+          <li>段1 下单 → 接单 → 新建运单</li>
+          <li>段2 提货 → 入库（按件/重/方分摊）</li>
+          <li>段3 配载 → 发车 → 到站 → 卸车</li>
+          <li>段4 派送 → 签收 → 回单（3 勾选）</li>
+          <li>段5 对账 → 结算（不打款）</li>
+        </ul>
+      </div>
+      <div class="spec-block plus">
+        <div class="spec-block-title plus">v0.7+ 完整财务 11 模块</div>
+        <ul>
+          <li>运单审核 + 结算 7 类 + 收付款申请</li>
+          <li>对账 6 类（发货客户 / 收货客户 / 承运商 / 承运网点 / 网点 / 员工）</li>
+          <li>货款（仅线下发放）+ 收银 + 员工交账 + 出纳轧账</li>
+          <li>异动 + 日常收支 + 资金流水（3 视角）</li>
+        </ul>
+      </div>
+      <div class="spec-block plus" style="background:var(--plus-bg);">
+        <div class="spec-block-title plus">★ v0.7+ 专线联盟（新增 2 大模式）</div>
+        <ul>
+          <li><strong>A 异线代理</strong>：同城/同园不同线路结盟, 互相代收 + 短驳互拉</li>
+          <li>—— 按吨位单价结算代收 / 代卸费</li>
+          <li><strong>B 同线拼车</strong>：相同路线货量互补</li>
+          <li>—— ★ 计费重量分摊（重抛比, max(实重, 体积×抛比)）</li>
+          <li>—— 抛比字典（车型 / 货品类目, 承运商可维护）</li>
+          <li>联盟成员管理 + 互结对账（按月）</li>
+        </ul>
+      </div>
+      <div class="spec-block ai08">
+        <div class="spec-block-title ai08">★ v0.8+ AI 智能化（产品差异化核心）</div>
+        <ul>
+          <li class="ai08">★ NL 自然语义流水模型（一个框替代表单）</li>
+          <li class="ai08">★ SOD 8 条 + 统计审核 z-score + 关系户折扣 3 层检测</li>
+          <li class="ai08">★ 智能配载（双约束 · 装满率 + 毛利）</li>
+          <li class="ai08">★ 三种业务模式（自家专线 / 落地配 / 跨承运商对接）</li>
+        </ul>
+      </div>
+      <div class="spec-block" style="background:#FFF7ED;border-left:3px solid var(--highlight)">
+        <div class="spec-block-title" style="color:var(--highlight)">★ 数据可见性（2026-06-03 修正）</div>
+        <ul>
+          <li>本网点全部业务（开单 / 配载 / 财务）</li>
+          <li>本网点收银 + 出纳（SOD 跨角色隔离）</li>
+          <li>★ <strong>看不到总部</strong>（总部业务对分支不可见）</li>
+          <li>★ <strong>看不到其他分支</strong>（南通看不到福州, 独立运营）</li>
+          <li>★ <strong>货源大厅只看本网点线路</strong>（按 BranchRouteCapability 过滤）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">★ 关键设计：网点 = 完整 TMS</div>
+        <ul>
+          <li>网点能脱离集团 + 脱离平台单独使用（独立产品形态）</li>
+          <li>单网点承运商 = 1 个总部网点（自己看自己）</li>
+          <li>★ MVP 上线后, 哪怕承运商不接平台派单, 也能当 TMS 用</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.role-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const role = tab.dataset.role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.role-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + role).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

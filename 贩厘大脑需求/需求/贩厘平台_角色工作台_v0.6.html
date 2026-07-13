@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>贩厘平台后台 · 6 个角色工作台 v0.6</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --ink: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --sales: #2563EB; --sales-bg: #DBEAFE;
+    --cs: #059669; --cs-bg: #D1FAE5;
+    --disp: #DB2777; --disp-bg: #FCE7F3;
+    --fin: #7C3AED; --fin-bg: #EDE9FE;
+    --boss: #DC2626; --boss-bg: #FEE2E2;
+    --admin: #4B5563; --admin-bg: #E5E7EB;
+    --highlight: #FF6B35;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; padding: 20px; background: var(--bg); color: var(--ink); line-height: 1.4; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+
+  /* Role tabs */
+  .role-tabs {
+    display: flex; gap: 4px; background: white;
+    border: 1px solid var(--border); border-radius: 100px;
+    padding: 4px; margin-bottom: 16px; width: fit-content;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .role-tab {
+    border: none; background: transparent; padding: 8px 16px;
+    border-radius: 100px; font-family: inherit; font-size: 13px;
+    font-weight: 600; cursor: pointer; color: var(--muted);
+    transition: all 0.2s ease;
+  }
+  .role-tab.active.sales { background: var(--sales); color: white; }
+  .role-tab.active.cs    { background: var(--cs); color: white; }
+  .role-tab.active.disp  { background: var(--disp); color: white; }
+  .role-tab.active.fin   { background: var(--fin); color: white; }
+  .role-tab.active.boss  { background: var(--boss); color: white; }
+  .role-tab.active.admin { background: var(--admin); color: white; }
+
+  /* Browser frame */
+  .browser {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .browser-bar {
+    background: #F9FAFB;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px;
+  }
+  .browser-dots { display: flex; gap: 5px; }
+  .browser-dots span { width: 10px; height: 10px; border-radius: 50%; background: #E5E7EB; }
+  .browser-dots span:nth-child(1) { background: #FECACA; }
+  .browser-dots span:nth-child(2) { background: #FDE68A; }
+  .browser-dots span:nth-child(3) { background: #BBF7D0; }
+  .browser-url {
+    flex: 1; background: white; border-radius: 4px; padding: 4px 10px;
+    color: var(--muted); font-family: 'SF Mono', Consolas, monospace;
+    font-size: 11px;
+  }
+  .browser-url .role-path { color: var(--ink); font-weight: 600; }
+
+  /* App layout */
+  .app {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 540px;
+  }
+  .app-side {
+    background: #FAFBFC;
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .app-side-brand {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+    font-weight: bold; font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-logo {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #1F4E79, #2E75B6);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 11px; font-weight: bold;
+  }
+  .app-side-section {
+    font-size: 10px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 12px 16px 4px;
+  }
+  .app-side-item {
+    padding: 7px 16px; font-size: 13px; color: var(--ink);
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    border-left: 3px solid transparent;
+  }
+  .app-side-item:hover { background: var(--bg); }
+  .app-side-item.active { background: rgba(255,107,53,0.08); border-left-color: var(--highlight); font-weight: 600; }
+  .app-side-item .icon { width: 14px; opacity: 0.7; }
+  .app-side-item .badge { margin-left: auto; background: #EF4444; color: white; font-size: 10px; padding: 0px 6px; border-radius: 8px; }
+
+  .app-main { padding: 16px 20px; overflow: hidden; }
+  .app-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .app-topbar-title { font-size: 16px; font-weight: bold; }
+  .app-topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 11px; font-weight: bold;
+  }
+  .user-avatar.sales { background: var(--sales); }
+  .user-avatar.cs { background: var(--cs); }
+  .user-avatar.disp { background: var(--disp); }
+  .user-avatar.fin { background: var(--fin); }
+  .user-avatar.boss { background: var(--boss); }
+  .user-avatar.admin { background: var(--admin); }
+  .role-label {
+    background: var(--bg); padding: 3px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600;
+  }
+
+  /* KPI cards */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: #FAFBFC; border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 20px; font-weight: bold; }
+  .kpi-delta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .kpi-delta.up { color: #059669; }
+  .kpi-delta.down { color: #DC2626; }
+
+  /* Widget rows */
+  .widget-row {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 10px;
+  }
+  .widget {
+    background: #FAFBFC; border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px; margin-bottom: 10px;
+  }
+  .widget-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .widget-title .more { font-size: 11px; color: var(--muted); cursor: pointer; }
+
+  .list-item {
+    padding: 6px 0; border-bottom: 1px dashed var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 8px;
+    background: var(--bg); color: var(--muted);
+  }
+  .tag.red { background: #FEE2E2; color: #DC2626; }
+  .tag.yellow { background: #FEF3C7; color: #92400E; }
+  .tag.green { background: #D1FAE5; color: #059669; }
+  .tag.blue { background: #DBEAFE; color: #2563EB; }
+
+  /* Quick actions */
+  .quick-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .quick-action {
+    background: white; border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 14px; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    color: var(--ink); font-weight: 500;
+  }
+  .quick-action.primary {
+    background: var(--highlight); color: white; border-color: var(--highlight);
+  }
+  .quick-action:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  /* Spec section below mockup */
+  .spec {
+    background: white; border-radius: 10px; padding: 20px;
+    border: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .spec h3 {
+    margin: 0 0 12px; font-size: 15px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .spec-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  .spec-block { background: #FAFBFC; padding: 12px; border-radius: 6px; }
+  .spec-block-title {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .spec-block ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.7; }
+  .spec-block code {
+    background: white; border: 1px solid var(--border);
+    border-radius: 3px; padding: 1px 5px; font-size: 11px;
+    font-family: 'SF Mono', Consolas, monospace;
+  }
+
+  /* Role badge in spec header */
+  .spec-role-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    color: white; font-size: 11px; font-weight: 600; margin-right: 8px;
+  }
+  .spec-role-badge.sales { background: var(--sales); }
+  .spec-role-badge.cs { background: var(--cs); }
+  .spec-role-badge.disp { background: var(--disp); }
+  .spec-role-badge.fin { background: var(--fin); }
+  .spec-role-badge.boss { background: var(--boss); }
+  .spec-role-badge.admin { background: var(--admin); }
+
+  /* Role page hidden by default */
+  .role-page { display: none; }
+  .role-page.active { display: block; }
+
+  /* Notes */
+  .common-note {
+    background: #FFFBEB; border-left: 4px solid #F59E0B;
+    padding: 12px 16px; border-radius: 6px;
+    font-size: 12px; margin-bottom: 16px;
+  }
+  .common-note strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<h1>贩厘平台后台 · 6 个角色工作台 v0.6</h1>
+<p class="subtitle">同一个登录入口 <code style="background:white;padding:1px 4px;border:1px solid var(--border);border-radius:3px">admin.fanli.com</code>，登录后根据 <code>role_codes</code> 渲染不同的工作台。下面 6 个角色 mockup + 规格。</p>
+
+<div class="role-tabs">
+  <button class="role-tab sales active" data-role="sales">销售</button>
+  <button class="role-tab cs" data-role="cs">客服跟单</button>
+  <button class="role-tab disp" data-role="disp">调度</button>
+  <button class="role-tab fin" data-role="fin">财务</button>
+  <button class="role-tab boss" data-role="boss">老板</button>
+  <button class="role-tab admin" data-role="admin">管理员</button>
+</div>
+
+<div class="common-note">
+  <strong>共性设计原则</strong>：① 所有角色共用同一登录入口 + 同一 SPA；② 登录后根据 <code>role_codes</code> 路由到默认工作台；③ 同一员工可有多个角色（如「销售 + 销售主管」），首页会聚合所有 widget；④ 老板可一键切换"假装我是销售/客服"视角；⑤ 字段级权限（成本/利润）目前不做，v0.7+ 补；⑥ 顶部导航按角色可见性渲染，无权限页面 404。
+</div>
+
+<!-- ============ 销售工作台 ============ -->
+<div class="role-page active" id="page-sales">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/sales</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">销售工作</div>
+        <div class="app-side-item active">📊 销售工作台</div>
+        <div class="app-side-item">👥 客户管理 <span class="badge">12</span></div>
+        <div class="app-side-item">📝 客户跟进</div>
+        <div class="app-side-item">💰 报价中心</div>
+        <div class="app-side-item">📋 我的招标</div>
+        <div class="app-side-item">📈 业绩与提成</div>
+        <div class="app-side-section">通用</div>
+        <div class="app-side-item">🔔 消息中心 <span class="badge">3</span></div>
+        <div class="app-side-item">⚙️ 我的设置</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">销售工作台 · 早上好，李小华</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--sales-bg);color:var(--sales)">销售</span>
+            <div class="user-avatar sales">李</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">本月新增客户</div><div class="kpi-value">7</div><div class="kpi-delta up">↑ 比上月 +3</div></div>
+          <div class="kpi"><div class="kpi-label">本月成单金额</div><div class="kpi-value">¥34.8万</div><div class="kpi-delta up">↑ 完成率 87%</div></div>
+          <div class="kpi"><div class="kpi-label">待跟进客户</div><div class="kpi-value">14</div><div class="kpi-delta down">↓ 3 个超期</div></div>
+          <div class="kpi"><div class="kpi-label">预估提成</div><div class="kpi-value">¥8,420</div><div class="kpi-delta">待财务核算</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">今日待跟进 <span class="more">查看全部 →</span></div>
+              <div class="list-item"><span>阳明物流（王经理）· 上次 11 天前</span><span class="tag red">超期</span></div>
+              <div class="list-item"><span>恒达供应链（陈总）· 待报价</span><span class="tag yellow">紧急</span></div>
+              <div class="list-item"><span>圆通速运（业务组）· 询价</span><span class="tag blue">今日</span></div>
+              <div class="list-item"><span>南通家具厂 · 标书已发标</span><span class="tag green">进行中</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">销售漏斗 · 本月</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:6px">线索 23 → 接触 18 → 询价 12 → 报价 9 → 成交 7</div>
+              <div style="display:flex;gap:2px;height:24px">
+                <div style="flex:23;background:var(--sales-bg);display:flex;align-items:center;justify-content:center;font-size:11px">23</div>
+                <div style="flex:18;background:#BFDBFE;display:flex;align-items:center;justify-content:center;font-size:11px">18</div>
+                <div style="flex:12;background:#93C5FD;display:flex;align-items:center;justify-content:center;font-size:11px">12</div>
+                <div style="flex:9;background:#60A5FA;display:flex;align-items:center;justify-content:center;font-size:11px;color:white">9</div>
+                <div style="flex:7;background:var(--sales);display:flex;align-items:center;justify-content:center;font-size:11px;color:white">7</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">我的招投标 ★</div>
+              <div class="list-item"><span>家具华南专线 · 7 家投标</span><span class="tag green">待评分</span></div>
+              <div class="list-item"><span>食品冷链月度 · 2 天后截止</span><span class="tag yellow">倒计时</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">+ 新建客户</button>
+                <button class="quick-action">📝 记录跟进</button>
+                <button class="quick-action">💰 生成报价</button>
+                <button class="quick-action">📋 提特价审核</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge sales">销售</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>sales</code> · 普通销售</li>
+          <li><code>sales_manager</code> · 销售主管（+ 团队视角）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/sales</code></li>
+          <li>主管多看 <code>/dashboard/sales/team</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>销售工作台（首页）</li>
+          <li>客户管理（集团 / 分公司 / 账号）</li>
+          <li>客户跟进（跟进记录）</li>
+          <li>报价中心（特价审核入口）</li>
+          <li>我的招标（自己负责的标）</li>
+          <li>业绩与提成（个人 / 团队）</li>
+          <li>消息中心 · 我的设置</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li>销售：只看「自己跟进的客户」+「自己负责的标」</li>
+          <li>销售主管：看「整个团队的客户」+「团队所有标」</li>
+          <li>跨团队数据不可见（除非老板视角）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>本月新增客户数 + 趋势</li>
+          <li>本月成单金额 + 目标完成率</li>
+          <li>待跟进客户数 + 超期数</li>
+          <li>本月预估提成</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>今日待跟进列表（按上次跟进距今天数排序）</li>
+          <li>销售漏斗（线索→接触→询价→报价→成交）</li>
+          <li>我的招投标（自己负责客户的标）</li>
+          <li>快捷入口：新建客户 / 记录跟进 / 生成报价 / 特价审核</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 客服跟单工作台 ============ -->
+<div class="role-page" id="page-cs">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/cs</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">客服跟单</div>
+        <div class="app-side-item active">📊 客服工作台</div>
+        <div class="app-side-item">📦 订单中心 <span class="badge">28</span></div>
+        <div class="app-side-item">🔄 跟单中心</div>
+        <div class="app-side-item">📷 回单审核 <span class="badge">12</span></div>
+        <div class="app-side-section">业务审批</div>
+        <div class="app-side-item">✏️ 改单审批 <span class="badge">5</span></div>
+        <div class="app-side-item">💸 额外费审批 <span class="badge">3</span></div>
+        <div class="app-side-item">❌ 取消单审批 <span class="badge">2</span></div>
+        <div class="app-side-section">通用</div>
+        <div class="app-side-item">🔔 消息中心 <span class="badge">8</span></div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">客服工作台 · 早上好，王芳</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--cs-bg);color:var(--cs)">客服跟单</span>
+            <div class="user-avatar cs">王</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">今日待派单</div><div class="kpi-value">28</div><div class="kpi-delta down">↓ 3 单超期</div></div>
+          <div class="kpi"><div class="kpi-label">待回单审核</div><div class="kpi-value">12</div><div class="kpi-delta">平均等待 6h</div></div>
+          <div class="kpi"><div class="kpi-label">待审批数</div><div class="kpi-value">10</div><div class="kpi-delta">改单 5 / 额外费 3 / 取消 2</div></div>
+          <div class="kpi"><div class="kpi-label">本月处理单量</div><div class="kpi-value">643</div><div class="kpi-delta up">↑ 比上月 +12%</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">待派单 · 按 SLA 排序 <span class="more">全部 28 →</span></div>
+              <div class="list-item"><span>FL2026060001 · 上海→广州 · 已 2h 未派</span><span class="tag red">紧急</span></div>
+              <div class="list-item"><span>FL2026060003 · 北京→深圳 · 已 1.5h</span><span class="tag yellow">即将超时</span></div>
+              <div class="list-item"><span>FL2026060015 · 杭州→成都 · 25 min</span><span class="tag blue">正常</span></div>
+              <div class="list-item"><span>FL2026060022 · 苏州→长沙 · 12 min</span><span class="tag blue">正常</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">异常 / 待回单催收 <span class="more">查看 →</span></div>
+              <div class="list-item"><span>FL2026059087 · 签收 28h 未传回单</span><span class="tag red">逾期</span></div>
+              <div class="list-item"><span>FL2026059102 · 司机上报货损</span><span class="tag red">异常</span></div>
+              <div class="list-item"><span>FL2026059120 · 客户改单待响应</span><span class="tag yellow">待处理</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">待回单审核</div>
+              <div class="list-item"><span>FL2026059998 · 司机传 + 收货扫码各 1 份</span><span class="tag green">选主版本</span></div>
+              <div class="list-item"><span>FL2026059996 · 仅司机传 1 份</span><span class="tag blue">通过</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">📦 代客户下单</button>
+                <button class="quick-action">📤 派单</button>
+                <button class="quick-action">📞 催回单</button>
+                <button class="quick-action">📷 批量审核</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge cs">客服跟单</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>cs</code> · 普通客服</li>
+          <li><code>cs_manager</code> · 客服主管（+ 全员视角）</li>
+          <li><code>tracking</code> · 跟单（与客服合并，部分公司分开）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/cs</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>客服工作台（首页）</li>
+          <li>订单中心（含代录入口）</li>
+          <li>跟单中心（节点 + 异常）</li>
+          <li>回单审核（选主版本）</li>
+          <li>业务审批 3 入口：改单 / 额外费 / 取消单</li>
+          <li>消息中心 · 我的设置</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li>普通客服：「分配给我的订单」+「我负责的客户/区域」</li>
+          <li>客服主管：全员订单 + 任务分配</li>
+          <li>v0.7 增加客服分工/工作分配（分单逻辑）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>今日待派单数 + 超期数</li>
+          <li>待回单审核 + 平均等待时间</li>
+          <li>待审批数（改单 / 额外费 / 取消单 各几条）</li>
+          <li>本月处理单量 + 趋势</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>待派单列表（按 SLA / 承诺时间排序）</li>
+          <li>异常 + 回单逾期清单</li>
+          <li>待回单审核（含选主版本入口）</li>
+          <li>快捷入口：代客户下单 / 派单 / 催回单 / 批量审核</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 调度工作台 ============ -->
+<div class="role-page" id="page-disp">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/dispatcher</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">调度</div>
+        <div class="app-side-item active">📊 调度工作台</div>
+        <div class="app-side-item">📦 订单中心</div>
+        <div class="app-side-item">📤 派单中心 <span class="badge">28</span></div>
+        <div class="app-side-item">🤖 智能匹配引擎</div>
+        <div class="app-side-item">🚚 承运商监控</div>
+        <div class="app-side-section">招投标</div>
+        <div class="app-side-item">🏷️ 招投标派单（中标合同）</div>
+        <div class="app-side-section">通用</div>
+        <div class="app-side-item">🔔 消息中心</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">调度工作台 · 早上好，张磊</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--disp-bg);color:var(--disp)">调度</span>
+            <div class="user-avatar disp">张</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">待派单数</div><div class="kpi-value">28</div><div class="kpi-delta down">↓ 3 单超期</div></div>
+          <div class="kpi"><div class="kpi-label">今日已派</div><div class="kpi-value">85</div><div class="kpi-delta up">↑ 接单率 92%</div></div>
+          <div class="kpi"><div class="kpi-label">5km同省合并机会</div><div class="kpi-value">6</div><div class="kpi-delta">可节省提货 4 趟</div></div>
+          <div class="kpi"><div class="kpi-label">智能匹配采纳率</div><div class="kpi-value">78%</div><div class="kpi-delta up">↑ +5%</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">待派单 + 智能匹配建议 <span class="more">全部 →</span></div>
+              <div class="list-item"><span>FL2026060001 · 上海→广州 · 评分匹配推荐 3 家</span><span class="tag green">采纳推荐</span></div>
+              <div class="list-item"><span>FL2026060003 · 北京→深圳 · 中标合同已绑定</span><span class="tag blue">自动直派</span></div>
+              <div class="list-item"><span>FL2026060015 · 杭州→成都 · 评分推荐 5 家</span><span class="tag yellow">待选择</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">5km 同省合并机会 ★</div>
+              <div class="list-item"><span>上海徐汇 5km 内 · 3 单同送广州 · 推荐合并</span><span class="tag green">合并</span></div>
+              <div class="list-item"><span>北京朝阳 5km 内 · 2 单同送深圳 · 推荐合并</span><span class="tag green">合并</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">招投标合同绑定单</div>
+              <div class="list-item"><span>家具华南专线（中标承运商: 顺达）</span><span class="tag blue">8 单</span></div>
+              <div class="list-item"><span>食品冷链 · 上海段（绑定: 鲜运）</span><span class="tag blue">3 单</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">🤖 调用匹配引擎</button>
+                <button class="quick-action">📤 手动派单</button>
+                <button class="quick-action">✓ 确认合并</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge disp">调度</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>dispatcher</code> · 普通调度</li>
+          <li><code>dispatcher_manager</code> · 调度主管</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/dispatcher</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>调度工作台（首页）</li>
+          <li>订单中心（只读，关注派单维度）</li>
+          <li>派单中心（核心）</li>
+          <li>智能匹配引擎（手动触发 + 结果展示）</li>
+          <li>承运商监控（接单率 / 拒单 / 实时承运能力）</li>
+          <li>招投标派单（看哪些单进自动直派）</li>
+          <li>消息中心</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li>普通调度：「我负责的区域 / 线路」上的订单</li>
+          <li>调度主管：全部订单 + 调度员业绩</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>待派单数 + 超期数</li>
+          <li>今日已派 + 承运商接单率</li>
+          <li>5km 同省合并机会数</li>
+          <li>智能匹配采纳率</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>待派单列表（按服务产品 + 评分匹配建议显示）</li>
+          <li>5km 同省合并提示（高亮可合并的单子）</li>
+          <li>招投标合同绑定单（自动直派 vs 人工干预）</li>
+          <li>快捷入口：调用匹配 / 手动派单 / 确认合并</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 财务工作台 ============ -->
+<div class="role-page" id="page-fin">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/finance</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">财务</div>
+        <div class="app-side-item active">📊 财务工作台</div>
+        <div class="app-side-item">💰 对账中心</div>
+        <div class="app-side-item">📋 结算中心</div>
+        <div class="app-side-item">🏦 保证金台账</div>
+        <div class="app-side-item">💼 钱包管理</div>
+        <div class="app-side-item">⚙️ 灵活用工通道</div>
+        <div class="app-side-section">招投标</div>
+        <div class="app-side-item">📑 招投标财务</div>
+        <div class="app-side-section">通用</div>
+        <div class="app-side-item">🔔 消息中心</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">财务工作台 · 早上好，刘琴</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--fin-bg);color:var(--fin)">财务</span>
+            <div class="user-avatar fin">刘</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">本月应收</div><div class="kpi-value">¥382万</div><div class="kpi-delta up">↑ 完成 73%</div></div>
+          <div class="kpi"><div class="kpi-label">本月应付</div><div class="kpi-value">¥305万</div><div class="kpi-delta">含承运商 + 司机</div></div>
+          <div class="kpi"><div class="kpi-label">本月抽成</div><div class="kpi-value">¥48万</div><div class="kpi-delta up">↑ 平台收入</div></div>
+          <div class="kpi"><div class="kpi-label">中信保证金余额</div><div class="kpi-value">¥126万</div><div class="kpi-delta">冻结 ¥45万 / 可用 ¥81万</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">对账三态机 · 当月进度 <span class="more">详情 →</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:8px">已创建 168 / 已确认 142 / 已付款 98</div>
+              <div style="display:flex;gap:1px;height:24px">
+                <div style="flex:168;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:11px">168</div>
+                <div style="flex:142;background:#C4B5FD;display:flex;align-items:center;justify-content:center;font-size:11px;color:white">142</div>
+                <div style="flex:98;background:var(--fin);display:flex;align-items:center;justify-content:center;font-size:11px;color:white">98</div>
+              </div>
+              <div style="display:flex;gap:1px;font-size:10px;margin-top:4px;color:var(--muted)">
+                <div style="flex:168">已创建</div>
+                <div style="flex:142">已确认</div>
+                <div style="flex:98">已付款</div>
+              </div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">招投标保证金台账</div>
+              <div class="list-item"><span>家具华南专线 · 顺达冻结 ¥10万 · 30 天</span><span class="tag green">已冻结</span></div>
+              <div class="list-item"><span>食品冷链 · 鲜运冻结 ¥8万 · 60 天</span><span class="tag green">已冻结</span></div>
+              <div class="list-item"><span>双 11 应急包 · 飞驰违约 → 扣 ¥3万</span><span class="tag red">已没收</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">异常关注 ⚠️</div>
+              <div class="list-item"><span>大额金额变更 3 笔</span><span class="tag yellow">待复核</span></div>
+              <div class="list-item"><span>对账争议 1 笔</span><span class="tag red">紧急</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">💰 生成对账单</button>
+                <button class="quick-action">✓ 批准付款</button>
+                <button class="quick-action">🏦 保证金操作</button>
+                <button class="quick-action">📊 月度报表</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge fin">财务</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>finance</code> · 普通财务</li>
+          <li><code>finance_manager</code> · 财务主管</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/finance</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>财务工作台（首页）</li>
+          <li>对账中心（客户 / 承运商 / 司机 3 类）</li>
+          <li>结算中心（抽成 / 差价 / 返利流水）</li>
+          <li>保证金台账（中信账户 mirror）</li>
+          <li>钱包管理（司机 / 承运商 / 平台 三类钱包）</li>
+          <li>灵活用工通道（4 家通道余额 + 充值）</li>
+          <li>招投标财务（保证金 + 3% 服务费）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li>全部财务数据可见</li>
+          <li>成本字段 / 利润字段在财务侧可见，其他角色脱敏（v0.7+）</li>
+          <li>金额变更必须有调整记录 + 操作日志</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>本月应收 + 完成率</li>
+          <li>本月应付（含承运商 + 司机）</li>
+          <li>本月抽成（平台收入）</li>
+          <li>中信保证金余额（冻结 / 可用）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>对账三态机进度（已创建→已确认→已付款）</li>
+          <li>招投标保证金台账（冻结/释放/没收）</li>
+          <li>异常关注（大额变更 / 对账争议）</li>
+          <li>快捷入口：生成对账单 / 批准付款 / 保证金操作 / 月度报表</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 老板工作台 ============ -->
+<div class="role-page" id="page-boss">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/boss</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">经营</div>
+        <div class="app-side-item active">📊 经营看板</div>
+        <div class="app-side-item">📈 数据查询</div>
+        <div class="app-side-item">✅ 大额审批 <span class="badge">7</span></div>
+        <div class="app-side-item">🏷️ 招投标决策</div>
+        <div class="app-side-section">视角切换</div>
+        <div class="app-side-item">👀 假装我是销售</div>
+        <div class="app-side-item">👀 假装我是客服</div>
+        <div class="app-side-item">👀 假装我是财务</div>
+        <div class="app-side-item">👀 假装我是调度</div>
+        <div class="app-side-section">通用</div>
+        <div class="app-side-item">🔔 消息中心</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">经营看板 · 早上好，老板</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--boss-bg);color:var(--boss)">老板</span>
+            <div class="user-avatar boss">老</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">本月营收</div><div class="kpi-value">¥1,420万</div><div class="kpi-delta up">↑ 比上月 +18%</div></div>
+          <div class="kpi"><div class="kpi-label">本月毛利</div><div class="kpi-value">¥168万</div><div class="kpi-delta up">↑ 毛利率 11.8%</div></div>
+          <div class="kpi"><div class="kpi-label">活跃客户</div><div class="kpi-value">214</div><div class="kpi-delta up">↑ +12</div></div>
+          <div class="kpi"><div class="kpi-label">活跃承运商</div><div class="kpi-value">186</div><div class="kpi-delta down">↓ -4 进入观察名单</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">经营趋势 · 近 6 月 <span class="more">详情 →</span></div>
+              <div style="display:flex;align-items:flex-end;gap:6px;height:60px;padding:8px 0">
+                <div style="flex:1;background:var(--boss-bg);height:50%"></div>
+                <div style="flex:1;background:#FCA5A5;height:62%"></div>
+                <div style="flex:1;background:var(--boss);height:55%"></div>
+                <div style="flex:1;background:#FCA5A5;height:70%"></div>
+                <div style="flex:1;background:var(--boss-bg);height:78%"></div>
+                <div style="flex:1;background:var(--boss);height:100%"></div>
+              </div>
+              <div style="display:flex;font-size:10px;color:var(--muted);margin-top:4px"><div style="flex:1">1月</div><div style="flex:1">2月</div><div style="flex:1">3月</div><div style="flex:1">4月</div><div style="flex:1">5月</div><div style="flex:1">6月</div></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">高优先级审批 ★</div>
+              <div class="list-item"><span>家具华南专线招标 · 客户参考价 ¥800万 · 待批</span><span class="tag yellow">招标</span></div>
+              <div class="list-item"><span>圆通速运特价 · ¥35万 · 申请人: 李小华</span><span class="tag yellow">特价</span></div>
+              <div class="list-item"><span>飞驰物流违约保证金没收 ¥3万 · 待审</span><span class="tag red">违约</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">高风险预警 ⚠️</div>
+              <div class="list-item"><span>3 家承运商 SLA 连续低于阈值</span><span class="tag red">观察</span></div>
+              <div class="list-item"><span>本月异常率 3.2% (目标 ≤2%)</span><span class="tag yellow">关注</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">✓ 批量审批</button>
+                <button class="quick-action">👀 切换视角</button>
+                <button class="quick-action">📊 月度报表</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge boss">老板</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>boss</code> / <code>ceo</code> · 公司老板</li>
+          <li><code>vp</code> · 副总（视权限范围）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/boss</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>经营看板（首页）</li>
+          <li>数据查询（全维度数据下钻）</li>
+          <li>大额审批中心（招标 / 特价 / 大额费用 / 违约处置）</li>
+          <li>招投标决策（中标推荐 + 历史招标）</li>
+          <li><strong>视角切换</strong>："假装我是 X" 一键查看其他角色看到的内容</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li><strong>全部数据可见（含成本、利润、敏感字段）</strong></li>
+          <li>切换视角时数据范围会模拟该角色的限制（但仍可看完整数据）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>本月营收 + 增长率</li>
+          <li>本月毛利 + 毛利率</li>
+          <li>活跃客户数 + 净增</li>
+          <li>活跃承运商数 + 观察名单</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>经营趋势图（近 6 月营收 / 毛利）</li>
+          <li>高优先级审批（招标 / 特价 / 大额）</li>
+          <li>高风险预警（承运商 / 客户 / 财务异常）</li>
+          <li>快捷入口：批量审批 / 切换视角 / 月度报表</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 管理员后台 ============ -->
+<div class="role-page" id="page-admin">
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">admin.fanli.com<span class="role-path">/dashboard/admin</span></div>
+    </div>
+    <div class="app">
+      <div class="app-side">
+        <div class="app-side-brand"><div class="brand-logo">FL</div>贩厘后台</div>
+        <div class="app-side-section">系统</div>
+        <div class="app-side-item active">📊 系统监控</div>
+        <div class="app-side-item">👥 账号管理</div>
+        <div class="app-side-item">🔐 角色与权限</div>
+        <div class="app-side-item">⚙️ 系统配置</div>
+        <div class="app-side-item">📖 字典管理</div>
+        <div class="app-side-item">📨 消息模板</div>
+        <div class="app-side-item">🔌 集成管理</div>
+        <div class="app-side-section">日志审计</div>
+        <div class="app-side-item">📝 操作日志</div>
+        <div class="app-side-item">🔓 登录日志</div>
+        <div class="app-side-item">⚡ 事件流查询</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">管理员后台 · 早上好，赵明</div>
+          <div class="app-topbar-user">
+            <span class="role-label" style="background:var(--admin-bg);color:var(--admin)">管理员</span>
+            <div class="user-avatar admin">赵</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">今日活跃用户</div><div class="kpi-value">143</div><div class="kpi-delta up">↑ 比昨日 +12</div></div>
+          <div class="kpi"><div class="kpi-label">服务健康度</div><div class="kpi-value">99.8%</div><div class="kpi-delta up">↑ 28 天稳定</div></div>
+          <div class="kpi"><div class="kpi-label">今日 API 调用</div><div class="kpi-value">38.4万</div><div class="kpi-delta">错误率 0.3%</div></div>
+          <div class="kpi"><div class="kpi-label">待审核账号</div><div class="kpi-value">8</div><div class="kpi-delta">含 2 家新承运商</div></div>
+        </div>
+        <div class="widget-row">
+          <div>
+            <div class="widget">
+              <div class="widget-title">系统状态 · 实时</div>
+              <div class="list-item"><span>BE 服务集群</span><span class="tag green">健康</span></div>
+              <div class="list-item"><span>事件流写入延迟 12ms</span><span class="tag green">正常</span></div>
+              <div class="list-item"><span>中信银行 API 响应 240ms</span><span class="tag yellow">关注</span></div>
+              <div class="list-item"><span>友商询价 API · 货拉拉 失败率 8%</span><span class="tag red">异常</span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">待审核 / 待配置</div>
+              <div class="list-item"><span>新承运商入驻 · 顺安物流</span><span class="tag yellow">资质审核</span></div>
+              <div class="list-item"><span>新承运商入驻 · 飞达运输</span><span class="tag yellow">资质审核</span></div>
+              <div class="list-item"><span>新增字典项 · 异常类型「冻结损坏」</span><span class="tag blue">字典</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="widget-title">配置变更日志</div>
+              <div class="list-item" style="font-size:11px"><span>10:23 王芳 修改了承运商配置</span><span></span></div>
+              <div class="list-item" style="font-size:11px"><span>09:45 刘琴 修改了灵活用工费率</span><span></span></div>
+            </div>
+            <div class="widget">
+              <div class="widget-title">快捷入口</div>
+              <div class="quick-actions">
+                <button class="quick-action primary">+ 新增账号</button>
+                <button class="quick-action">🔐 角色权限</button>
+                <button class="quick-action">📖 维护字典</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <h3><span class="spec-role-badge admin">管理员</span>规格说明</h3>
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">role_codes</div>
+        <ul>
+          <li><code>admin</code> · 系统管理员</li>
+          <li><code>super_admin</code> · 超级管理员（可改其他人权限）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">默认路由</div>
+        <ul>
+          <li><code>/dashboard/admin</code></li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">顶部 / 侧边导航</div>
+        <ul>
+          <li>系统监控（首页）</li>
+          <li>账号管理（员工 + 客户 + 承运商账号）</li>
+          <li>角色与权限（RBAC 配置）</li>
+          <li>系统配置（业务参数）</li>
+          <li>字典管理（服务产品 / 异常类型 / 网点等）</li>
+          <li>消息模板（CSR 配置）</li>
+          <li>集成管理（友商 API / 中信 API / 灵活用工通道）</li>
+          <li>操作日志 / 登录日志 / 事件流查询</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">数据范围</div>
+        <ul>
+          <li>看到全部账号 / 配置 / 日志</li>
+          <li><strong>不直接看业务数据</strong>（如订单具体内容、客户跟进等）</li>
+          <li>权限变更必须留日志（不可删除）</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">关键 KPI 卡片</div>
+        <ul>
+          <li>今日活跃用户数</li>
+          <li>服务健康度（uptime）</li>
+          <li>今日 API 调用量 + 错误率</li>
+          <li>待审核账号 + 待配置项</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">核心 Widget</div>
+        <ul>
+          <li>系统状态（实时健康检查 + 外部 API 状态）</li>
+          <li>待审核 / 待配置清单（承运商入驻 / 字典新增）</li>
+          <li>配置变更日志（谁改了什么）</li>
+          <li>快捷入口：新增账号 / 角色权限 / 维护字典</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.role-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const role = tab.dataset.role;
+      // toggle tabs
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      // toggle pages
+      document.querySelectorAll('.role-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + role).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

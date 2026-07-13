@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>贩厘物流经营协同平台 · 功能脑图 v0.7</title>
+<style>
+  :root {
+    --bg: #FAFBFC; --ink: #1F2937; --muted: #6B7280;
+    --platform: #1F4E79; --platform-bg: #E0F2FE;
+    --shipper: #548235; --shipper-bg: #DCFCE7;
+    --carrier: #7F6000; --carrier-bg: #FFF4E6;
+    --driver: #7030A0; --driver-bg: #FCE7F3;
+    --h5: #806600; --h5-bg: #FFFBEB;
+    --infra: #C00000; --infra-bg: #FFE2E0;
+    --highlight: #FF6B35; --core: #FFB4B4;
+    --future: #6B7280; --future-bg: #F3F4F6;
+    --tender: #7030A0; --tender-bg: #F3E8FF;
+    --legacy: #9CA3AF; --legacy-bg: #F9FAFB;
+    --new07: #DC2626; --new07-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; padding: 20px; background: var(--bg); color: var(--ink); line-height: 1.4; }
+  .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .header-text h1 { margin: 0 0 4px; font-size: 22px; }
+  .header-text .subtitle { color: var(--muted); margin: 0; font-size: 13px; }
+  .view-toggle { background: white; border-radius: 100px; padding: 4px; display: inline-flex; gap: 4px; border: 2px solid #E5E7EB; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .view-toggle button { border: none; background: transparent; padding: 8px 16px; border-radius: 100px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.2s ease; display: flex; align-items: center; gap: 6px; }
+  .view-toggle button .count { background: rgba(0,0,0,0.08); border-radius: 10px; padding: 1px 7px; font-size: 11px; color: inherit; }
+  body[data-view="mvp"] .view-toggle button[data-target="mvp"] { background: var(--highlight); color: white; }
+  body[data-view="complete"] .view-toggle button[data-target="complete"] { background: var(--platform); color: white; }
+  body[data-view="mvp"] .view-toggle button[data-target="mvp"] .count { background: rgba(255,255,255,0.25); color: white; }
+  body[data-view="complete"] .view-toggle button[data-target="complete"] .count { background: rgba(255,255,255,0.25); color: white; }
+  .legend { display: flex; gap: 14px; margin: 0 0 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend .chip { display: inline-flex; align-items: center; gap: 4px; }
+  .legend .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .view-banner { border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; border-left: 4px solid; }
+  body[data-view="mvp"] .view-banner { background: #FFF7ED; border-left-color: var(--highlight); }
+  body[data-view="complete"] .view-banner { background: var(--platform-bg); border-left-color: var(--platform); }
+  .view-banner strong { font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .portal { border-radius: 10px; padding: 12px; border: 2px solid; display: flex; flex-direction: column; }
+  .portal.platform { background: var(--platform-bg); border-color: var(--platform); }
+  .portal.shipper { background: var(--shipper-bg); border-color: var(--shipper); }
+  .portal.carrier { background: var(--carrier-bg); border-color: var(--carrier); }
+  .portal.driver { background: var(--driver-bg); border-color: var(--driver); }
+  .portal-header { font-size: 14px; font-weight: bold; margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .portal-header .feature-count { font-size: 10px; font-weight: normal; color: var(--muted); background: white; padding: 1px 7px; border-radius: 8px; }
+  .portal.platform .portal-header { color: var(--platform); }
+  .portal.shipper .portal-header { color: var(--shipper); }
+  .portal.carrier .portal-header { color: var(--carrier); }
+  .portal.driver .portal-header { color: var(--driver); }
+  .portal-meta { font-size: 11px; color: var(--muted); margin: 0 0 10px; }
+  .group-label { font-size: 10px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; padding-left: 4px; border-left: 2px solid currentColor; opacity: 0.7; }
+  .group-label.new07 { color: var(--new07); border-left-color: var(--new07); }
+  .feature { background: white; border-radius: 6px; padding: 8px 10px; margin: 5px 0; border-left: 3px solid #D1D5DB; font-size: 12px; transition: all 0.15s ease; cursor: default; position: relative; }
+  .feature.core { border-left-color: var(--highlight); background: #FFF7ED; }
+  .feature.critical { border-left-color: var(--infra); background: #FFF0F0; }
+  .feature.new07 { border-left-color: var(--new07); background: var(--new07-bg); }
+  .feature.tender-card { border-left-color: var(--tender); background: var(--tender-bg); }
+  .feature.legacy { border-left-color: var(--legacy); background: var(--legacy-bg); }
+  .feature[data-mode="future"] { background: var(--future-bg); border-left-color: var(--future); opacity: 0.95; }
+  .feature[data-mode="future"] .feature-title::after { content: attr(data-tag); display: inline-block; margin-left: 6px; background: var(--platform); color: white; font-size: 9px; font-weight: normal; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
+  .feature[data-mode="mvp"][data-tag] .feature-title::after { content: attr(data-tag); display: inline-block; margin-left: 6px; background: var(--highlight); color: white; font-size: 9px; font-weight: normal; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
+  .feature.new07[data-mode="mvp"][data-tag] .feature-title::after { background: var(--new07); }
+  .feature-title { font-weight: 600; margin-bottom: 2px; }
+  .feature-detail { color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .feature:hover { transform: translateX(2px); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .feature.linked { background: #FFEDD5 !important; border-left-color: var(--highlight) !important; transform: translateX(2px); }
+  body[data-view="mvp"] [data-mode="future"] { display: none; }
+  body[data-view="mvp"] .group-label[data-mode="future"] { display: none; }
+  body[data-view="complete"] .feature[data-mode="mvp"]::after { content: "MVP"; position: absolute; top: 4px; right: 6px; background: var(--highlight); color: white; font-size: 9px; padding: 1px 5px; border-radius: 6px; }
+  body[data-view="complete"] .feature.new07[data-mode="mvp"]::after { background: var(--new07); content: "v0.7"; }
+  .h5-row { background: var(--h5-bg); border: 2px dashed var(--h5); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .h5-row strong { color: var(--h5); }
+  .h5-row .feature { background: white; margin: 0; flex: 1; min-width: 280px; }
+  .flow { background: white; border-radius: 10px; border: 2px solid #E5E7EB; padding: 16px; margin-bottom: 16px; }
+  .flow h2 { margin: 0 0 12px; font-size: 15px; color: var(--ink); }
+  .flow h2 .badge { display: inline-block; background: var(--highlight); color: white; border-radius: 3px; padding: 1px 6px; font-size: 11px; margin-left: 6px; }
+  .flow h2 .future-badge { display: inline-block; background: var(--platform); color: white; border-radius: 3px; padding: 1px 6px; font-size: 11px; margin-left: 6px; }
+  .flow-steps { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 12px; }
+  .step { background: #F3F4F6; border-radius: 14px; padding: 4px 10px; border: 1px solid #E5E7EB; display: inline-flex; gap: 4px; cursor: pointer; transition: all 0.15s ease; }
+  .step:hover { transform: scale(1.04); }
+  .step .num { background: var(--highlight); color: white; border-radius: 50%; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; }
+  .step.platform { background: var(--platform-bg); border-color: var(--platform); }
+  .step.shipper { background: var(--shipper-bg); border-color: var(--shipper); }
+  .step.carrier { background: var(--carrier-bg); border-color: var(--carrier); }
+  .step.driver { background: var(--driver-bg); border-color: var(--driver); }
+  .step.tender { background: var(--tender-bg); border-color: var(--tender); }
+  .step.tender .num { background: var(--tender); }
+  .step.new07 { background: var(--new07-bg); border-color: var(--new07); }
+  .step.new07 .num { background: var(--new07); }
+  .arrow { color: var(--muted); font-size: 14px; }
+  .flow-lane { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E5E7EB; }
+  .flow-lane-label { display: inline-block; background: var(--tender); color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-right: 8px; }
+  .infra { background: var(--infra-bg); border: 2px solid var(--infra); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
+  .infra h2 { margin: 0 0 8px; color: var(--infra); font-size: 14px; }
+  .infra-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .infra-items .item { background: white; padding: 8px 10px; border-radius: 6px; font-size: 12px; border-left: 3px solid var(--infra); position: relative; }
+  .infra-items .item.new07 { border-left-color: var(--new07); background: var(--new07-bg); }
+  .infra-items .item[data-mode="future"] { background: var(--future-bg); border-left-color: var(--future); }
+  .infra-items .item[data-mode="future"] strong::after { content: " · 未来"; font-size: 9px; color: var(--platform); font-weight: normal; }
+  body[data-view="mvp"] .infra-items .item[data-mode="future"] { display: none; }
+  .tip { background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 10px 14px; margin: 12px 0; font-size: 12px; border-radius: 4px; }
+  .v07-note { background: var(--new07-bg); border-left: 4px solid var(--new07); padding: 10px 14px; margin: 12px 0; font-size: 12px; border-radius: 4px; }
+</style>
+</head>
+<body data-view="mvp">
+
+<div class="header">
+  <div class="header-text">
+    <h1>贩厘物流经营协同平台 · 功能脑图 v0.7</h1>
+    <p class="subtitle">9 人 / 月底上线 · 派单模式重构：平台报价 + 智能邀约 + 顺位锁单 + 提货池</p>
+  </div>
+  <div class="view-toggle">
+    <button data-target="mvp">MVP v0.7 <span class="count" id="mvp-count">·</span></button>
+    <button data-target="complete">完整版 <span class="count" id="full-count">·</span></button>
+  </div>
+</div>
+
+<div class="view-banner" id="banner-mvp" style="display:none">
+  <strong>MVP v0.7 · 9 人 / 月底上线（D1-D20）</strong> · 比 v0.6 重写了派单模型 ——
+  <span style="color:var(--new07);font-weight:600">货主不再看到承运商列表 / 不再有抢单</span>，
+  改为 <strong>平台报价 + 智能邀约 + 顺位锁单</strong>。
+  新增 <strong style="color:var(--new07)">三层评分 + 价格引擎 + 平台提货池 + 多网点 + 客服代下单 + 承运商集团 + 网点合作互结</strong>。<br>
+  <strong style="color:var(--new07)">★ MVP 不接任何真实资金流</strong>：所有钱相关功能都是「金额展示」级别，不做结算/划款/提现/收付款。
+  <span style="color:var(--muted)">（账号手工开通 + 月结对账沿用 v2.0；试用 + 在线支付 + 货款代管 + 自动划款 → v0.8 启动）</span>
+</div>
+<div class="view-banner" id="banner-complete" style="display:none">
+  <strong>完整功能地图 · 含未来版本</strong> · 红色标 <strong style="color:var(--new07)">v0.7 新增</strong> 的卡片是新派单模式的核心。橙色"MVP"角标 = v0.7 范围；蓝色"v0.8+"角标 = 未来版本。
+</div>
+
+<div class="legend">
+  <span class="chip"><span class="swatch" style="background:var(--platform)"></span>① 平台后台</span>
+  <span class="chip"><span class="swatch" style="background:var(--shipper)"></span>② 货主端</span>
+  <span class="chip"><span class="swatch" style="background:var(--carrier)"></span>③ 承运商端</span>
+  <span class="chip"><span class="swatch" style="background:var(--driver)"></span>④ 司机小程序</span>
+  <span class="chip"><span class="swatch" style="background:var(--h5)"></span>⑤ 外部 H5</span>
+  <span class="chip"><span class="swatch" style="background:var(--infra)"></span>⑥ 公共底座</span>
+  <span class="chip"><span class="swatch" style="background:var(--tender-bg)"></span>招投标</span>
+  <span class="chip"><span class="swatch" style="background:var(--new07-bg)"></span><strong>v0.7 新</strong></span>
+  <span class="chip"><span class="swatch" style="background:var(--future-bg)"></span>未来</span>
+</div>
+
+<div class="flow">
+  <h2>🔁 主流程 · 普通单（v0.7 新派单模式）<span class="badge">15 步</span></h2>
+  <div class="flow-steps">
+    <span class="step shipper" data-feat="S2"><span class="num">1</span>货主下单</span>
+    <span class="arrow">→</span>
+    <span class="step platform new07" data-feat="PPrice"><span class="num">2</span>平台报价生成</span>
+    <span class="arrow">→</span>
+    <span class="step platform new07" data-feat="PRisk"><span class="num">3</span>订单风险评分</span>
+    <span class="arrow">→</span>
+    <span class="step shipper" data-feat="SLock"><span class="num">4</span>货主锁价确认</span>
+    <span class="arrow">→</span>
+    <span class="step platform new07" data-feat="PMatch"><span class="num">5</span>筛候选网点+综合分</span>
+    <span class="arrow">→</span>
+    <span class="step carrier new07" data-feat="C2"><span class="num">6</span>顺位邀约/急单并发</span>
+    <span class="arrow">→</span>
+    <span class="step platform new07" data-feat="PPickup"><span class="num">7</span>提货决策</span>
+    <span class="arrow">→</span>
+    <span class="step platform new07" data-feat="PPool"><span class="num">8</span>平台合并提货</span>
+    <span class="arrow">→</span>
+    <span class="step carrier" data-feat="C4"><span class="num">9</span>承运商配载</span>
+    <span class="arrow">→</span>
+    <span class="step driver" data-feat="D3,D4"><span class="num">10</span>司机收批次</span>
+    <span class="arrow">→</span>
+    <span class="step driver" data-feat="D5,D6"><span class="num">11</span>节点+水印照片</span>
+    <span class="arrow">→</span>
+    <span class="step driver" data-feat="D7"><span class="num">12</span>回单 A</span>
+    <span class="arrow">/</span>
+    <span class="step" style="background:var(--h5-bg);border-color:var(--h5);" data-feat="H1"><span class="num">12B</span>扫码 B</span>
+    <span class="arrow">→</span>
+    <span class="step platform" data-feat="P6"><span class="num">13</span>审核回单</span>
+    <span class="arrow">→</span>
+    <span class="step shipper" data-feat="S3,S4"><span class="num">14</span>货主看回单</span>
+    <span class="arrow">+</span>
+    <span class="step platform" data-feat="P7,C9">对账</span>
+    <span class="arrow">→</span>
+    <span class="step shipper" data-feat="SEval,CEval"><span class="num">15</span>双向评分</span>
+  </div>
+
+  <div class="flow-lane">
+    <span class="flow-lane-label">招投标 Lane · MVP 半线下半线上</span>
+    <div class="flow-steps" style="margin-top:6px">
+      <span class="step" style="background:#F3F4F6;border-style:dashed;color:#6B7280">T1 客服线下拿标书 + 参考价</span>
+      <span class="arrow">→</span>
+      <span class="step platform">T2 客服后台发起招标</span>
+      <span class="arrow">→</span>
+      <span class="step carrier">T3 承运商投标+上传 4 类资质</span>
+      <span class="arrow">→</span>
+      <span class="step carrier">T4 中信打保证金</span>
+      <span class="arrow">→</span>
+      <span class="step tender">T5 倒计时</span>
+      <span class="arrow">→</span>
+      <span class="step tender">T6 自动评最优</span>
+      <span class="arrow">→</span>
+      <span class="step" style="background:#F3F4F6;border-style:dashed;color:#6B7280">T7 客服线下通知货主中标</span>
+      <span class="arrow">→</span>
+      <span class="step platform">T8 客服手动关联客户+合同绑定</span>
+      <span class="arrow">→</span>
+      <span class="step tender">T9 后续单自动直派 + 违约监控</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;padding-left:4px">
+      ⓘ MVP 阶段：货主端无任何招投标入口。T1/T7 走线下沟通，T2/T8 由客服在平台后台手动操作。
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- ① 平台后台 -->
+  <div class="portal platform">
+    <div class="portal-header">① 贩厘平台后台 <span class="feature-count" data-count="platform">·</span></div>
+    <div class="portal-meta">Web · 销售/客服/调度/跟单/财务/老板/管理员 6 个角色工作台</div>
+
+    <div class="group-label" style="color:var(--platform)">基础运营</div>
+    <div class="feature" data-mode="mvp" id="P1"><div class="feature-title">销售管理</div><div class="feature-detail">客户建档、跟进、看业绩<br>★ MVP 客户来源: v2.0 已有 + 平台手工开通</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">意向诊断 + 试用配置</div><div class="feature-detail">销售对申请试用的货主/承运商做意向诊断<br>逐个客户设: 试用时长 / 版本 / 单笔上限 /<br>总量上限 / 允许线路 / 允许服务 / 招投标资格</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">试用转正式流程</div><div class="feature-detail">试用期满 → 评估转化 → 签正式合同<br>试用数据 + 评分带入正式期</div></div>
+    <div class="feature" data-mode="mvp" id="P2"><div class="feature-title">客户组织</div><div class="feature-detail">集团/分公司/账号三层<br>邀请客户开账号</div></div>
+    <div class="feature" data-mode="mvp" id="P3" data-link="C3"><div class="feature-title">承运商管理 (v0.7 改)</div><div class="feature-detail">承运商 CRUD<br>★ 含多网点监管（每承运商 1-N 个网点）<br>★ 集团-子公司层级管理<br>入驻审核</div></div>
+    <div class="feature new07" data-mode="mvp" id="PCarrierGroup" data-tag="v0.7 新"><div class="feature-title">★ 承运商集团管理</div><div class="feature-detail">建集团 → 关联子公司<br>集团账号开通 + 权限配置<br>查看集团下所有子公司经营状态</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">销售 CRM 完整版</div><div class="feature-detail">销售漏斗、线索池、销售提成自动算</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">客户协议中心</div><div class="feature-detail">合作线路 / 服务 / 价格 / 账期 / 异常条款</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 派单新模型 ★★★</div>
+    <div class="feature new07" data-mode="mvp" id="PPrice" data-tag="v0.7 新"><div class="feature-title">★★ 价格引擎</div><div class="feature-detail">基于历史成交均价 + 缓冲<br>+ 货主等级（A/B/C/N）<br>+ 含税开关 + 平台抽成<br>→ 生成「平台报价」给货主</div></div>
+    <div class="feature new07" data-mode="mvp" id="PRisk" data-tag="v0.7 新"><div class="feature-title">★★ 订单风险评分</div><div class="feature-detail">8 维：线路/货物/提货/送货/时效/<br>回单/代收/价格置信度<br>→ 高风险订单转客服审核（不自动派）</div></div>
+    <div class="feature new07 critical" data-mode="mvp" id="PMatch" data-link="S2,C2" data-tag="v0.7 改"><div class="feature-title">★★★ 智能匹配引擎</div><div class="feature-detail">筛候选网点（能跑当前线路的网点）<br>综合分 6 维（线路匹配 / 履约稳定 / 成本匹配 / 时效 / 运力 / 服务 / 合作）<br>顺位锁单（普通单 5min）/ 急单并发（前 3 名）<br>决胜规则：成本最接近平台报价</div></div>
+    <div class="feature core" data-mode="mvp" id="P5" data-link="C2"><div class="feature-title">★ 派单中心</div><div class="feature-detail">系统派单 + 招投标合同直派<br>含特价审核</div></div>
+    <div class="feature new07" data-mode="mvp" id="PProxy" data-tag="v0.7 新"><div class="feature-title">★ 客服代下单</div><div class="feature-detail">大客户委托代下<br>Excel 批量导入<br>订单进入货主账户 + 标注「贩厘代下单」<br>月结对账</div></div>
+    <div class="feature" data-mode="mvp" id="P4" data-link="S2"><div class="feature-title">订单中心</div><div class="feature-detail">平台订单池 + 详情 + 状态流转</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">订单中心增强</div><div class="feature-detail">复杂分单 / 合单 / 模板 / API 订单</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">询价管理（专车）</div><div class="feature-detail">专车询价独立流程</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 三层评分 ★★</div>
+    <div class="feature new07" data-mode="mvp" id="PScore3" data-tag="v0.7 改"><div class="feature-title">★★ 三层评分引擎</div><div class="feature-detail">L1 订单风险评分（实时）<br>L2 货主等级 A/B/C/N（5 维, 内部用不展示）<br>L3 承运商综合分 6 维（S/A/B/C/D 5 级）<br>三层联动驱动派单</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 提货池 ★★</div>
+    <div class="feature new07 critical" data-mode="mvp" id="PPickup" data-tag="v0.7 新"><div class="feature-title">★★ 提货决策 + 平台待提货池</div><div class="feature-detail">货量 ≥ 承运商起提量 → 承运商自提（平台不管）<br>否则 → 进平台待提货池<br>客服 / 调度从池子安排提货车</div></div>
+    <div class="feature new07" data-mode="mvp" id="PPool" data-tag="v0.7 新"><div class="feature-title">★ 提货合并优化（3 策略）</div><div class="feature-detail">同客户合并（1-2h 内同客户多单）<br>5km 同区域合并（多家货主合并提货）<br>同目的网点合并（送同一承运商网点的合并）</div></div>
+
+    <div class="group-label" style="color:var(--platform)">招投标</div>
+    <div class="feature tender-card critical" data-mode="mvp" id="PTender" data-tag="MVP★★★"><div class="feature-title">招投标中心（MVP 半线下半线上）</div><div class="feature-detail">客服线下拿标书 → 后台手动发标<br>倒计时 / 资质审核 / 自动评最优<br>★ 中标后客服手动关联客户 → 合同绑定<br>★ 后续该客户该线路单子自动直派</div></div>
+    <div class="feature tender-card" data-mode="mvp" id="PBond" data-tag="MVP"><div class="feature-title">中信资金代管</div><div class="feature-detail">保证金代收/冻结/释放/没收<br>承运商账户 + 资金流水审计</div></div>
+    <div class="feature tender-card" data-mode="mvp" id="PBreach" data-tag="MVP"><div class="feature-title">违约监控 + 保证金处置</div><div class="feature-detail">拒接/逾期/质量低 → 自动扣保证金 + 降评分</div></div>
+
+    <div class="group-label" style="color:var(--platform)">业务审批</div>
+    <div class="feature" data-mode="mvp" id="PApproval1" data-tag="MVP"><div class="feature-title">改单审批</div><div class="feature-detail">货主改地址/重量 → 重算价 → 平台审核 → 货主确认</div></div>
+    <div class="feature" data-mode="mvp" id="PApproval2" data-tag="MVP"><div class="feature-title">额外费审批</div><div class="feature-detail">承运商提额外费 → 平台核 → 货主确认</div></div>
+    <div class="feature" data-mode="mvp" id="PApproval3" data-tag="MVP"><div class="feature-title">取消单审批</div><div class="feature-detail">已提货取消 → 费用核定 → 多方确认</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">退/返货 / 承运商改价 / 货拉拉额外费</div><div class="feature-detail">v0.8+ 补</div></div>
+
+    <div class="group-label" style="color:var(--platform)">履约与质量</div>
+    <div class="feature core" data-mode="mvp" id="P6" data-link="D7,H1,S4"><div class="feature-title">★ 跟单中心</div><div class="feature-detail">回单审核 + 选主版本<br>纸质回单 4 状态流转</div></div>
+    <div class="feature" data-mode="mvp" id="PMsg" data-tag="MVP"><div class="feature-title">消息中心简版</div><div class="feature-detail">订阅/模板/类型 + 站内信+短信+推送</div></div>
+    <div class="feature critical" data-mode="mvp" id="PCsReview" data-tag="v0.7 新"><div class="feature-title">★ 客服待审核队列</div><div class="feature-detail">订单风险高 / 价格置信度低 → 进队列<br>客服决策：自动派 / 调价后派 / 拒单</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">SLA 预警 + 控制塔</div><div class="feature-detail">今日待超时 / 已超时 / 高风险延误</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">异常 / 理赔 / 追偿</div><div class="feature-detail">异常 → 责任认定 → 赔付 → 追偿</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">反馈中心 + IM 工单</div><div class="feature-detail">投诉 + 客户评价 + 客服 IM</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">策略管理 + 工作分配</div><div class="feature-detail">承运商排序规则 / 客服任务分配</div></div>
+
+    <div class="group-label" style="color:var(--platform)">财务对账</div>
+    <div class="feature critical" data-mode="mvp" id="P7" data-link="S6,C9,D8"><div class="feature-title">★★ 对账与结算中心（MVP 只对账不结算）</div><div class="feature-detail">客户 / 承运商 / 司机对账<br>三态机：已创建→已确认→已付款<br>★ MVP: 仅生成对账单 + 数据展示, 不接真实资金流<br>抽成 / 差价 / 返利仅记录金额, 不实际结算<br>(自动结算 + 打款 → v0.8+)</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整财务（自动结算+打款）</div><div class="feature-detail">银企直连 / 税务发票 / 实际打款</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">多维毛利分析</div><div class="feature-detail">单票 / 批次 / 车线 / 客户 / 网点</div></div>
+
+    <div class="group-label" style="color:var(--platform)">配置与数据</div>
+    <div class="feature" data-mode="mvp" id="P8" data-link="S2"><div class="feature-title">服务产品字典</div><div class="feature-detail">7 条枚举（普通/加急/今日达/...）</div></div>
+    <div class="feature" data-mode="mvp" id="P9"><div class="feature-title">配置中心</div><div class="feature-detail">账号/角色/权限<br>灵活用工通道字典</div></div>
+    <div class="feature" data-mode="mvp" id="PLog" data-tag="MVP"><div class="feature-title">日志管理</div><div class="feature-detail">操作日志 + 登录日志</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">主数据治理</div><div class="feature-detail">客户/地址/收货人/车线去重</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">集成中心 / API</div><div class="feature-detail">API Key / 推送规则 / 同步日志</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">字段级权限审计</div><div class="feature-detail">成本/利润字段权限 + 脱敏</div></div>
+    <div class="feature critical" data-mode="mvp" id="P10"><div class="feature-title">数据查询</div><div class="feature-detail">订单/批次/运单/回单<br>事件流轨迹查询</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">经营看板（预测型）</div><div class="feature-detail">销售/履约/财务/风控 + AI 万能搜索</div></div>
+    <div class="feature legacy" data-mode="future" data-tag="2.0 现有" style="text-decoration: line-through;"><div class="feature-title">微信 AI 群客服</div><div class="feature-detail">查单机器人, 不在 3.0 重构范围</div></div>
+  </div>
+
+  <!-- ② 货主端 -->
+  <div class="portal shipper">
+    <div class="portal-header">② 货主端 <span class="feature-count" data-count="shipper">·</span></div>
+    <div class="portal-meta">Web · 外部客户 · v0.7 关键变化：不展示承运商</div>
+
+    <div class="group-label" style="color:var(--shipper)">账号（MVP 沿用 v2.0 手工开通）</div>
+    <div class="feature" data-mode="mvp" id="S1"><div class="feature-title">登录</div><div class="feature-detail">★ MVP: 平台手工开通账号<br>(沿用 v2.0 现状, 不做申请试用)</div></div>
+    <div class="feature" data-mode="mvp" id="S5"><div class="feature-title">企业中心</div><div class="feature-detail">用户/组织/企业设置</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">在线申请试用</div><div class="feature-detail">货主网站留资 (基础资料 + 电话)<br>→ 销售跟进 → 意向诊断 → 试用配置<br>→ 试用期间按单结算 → 满期转正式</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">自助注册 + 企业认证 + SSO</div><div class="feature-detail">客户自己开通账号</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 新下单体验 ★★</div>
+    <div class="feature core" data-mode="mvp" id="S2" data-link="P4,P8,PPrice"><div class="feature-title">★ 下单</div><div class="feature-detail">单条 + 批量（Excel 导入）<br>服务产品 + 期望送达时间<br>货物/起讫/重量体积</div></div>
+    <div class="feature new07 critical" data-mode="mvp" id="SLock" data-link="PPrice" data-tag="v0.7 改"><div class="feature-title">★★★ 运费报价页（新设计）</div><div class="feature-detail">❌ 不展示承运商列表<br>✓ 只展示平台报价 + 时效 + 提货时间窗<br>"实际价格根据线路货量综合计算"<br>下单瞬间锁价</div></div>
+    <div class="feature" data-mode="mvp" id="S2b" data-tag="MVP"><div class="feature-title">地址簿 / 货物模板</div><div class="feature-detail">常用收发货地址 + 常用货物</div></div>
+    <div class="feature new07" data-mode="mvp" id="SBatch" data-tag="v0.7 新"><div class="feature-title">批量下单 Excel 导入</div><div class="feature-detail">标准模板下载<br>批量上传 + 校验 + 批量报价预览<br>错误行单独标红</div></div>
+    <div class="feature critical" data-mode="mvp" id="S3" data-link="D5"><div class="feature-title">我的订单</div><div class="feature-detail">列表 + 详情 + 状态轨迹<br>★ 匹配成功后展示承运商<br>（公司名 + 客服 + 司机 + 车牌 + 评分等级）<br>改单 / 取消申请入口</div></div>
+    <div class="feature core" data-mode="mvp" id="S4" data-link="P6"><div class="feature-title">★ 回单查看</div><div class="feature-detail">看审核通过的主版本</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">订单增强</div><div class="feature-detail">SLA 达成展示 / 预计到达时间</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">★ 下单页分业务模式（v0.7+ 待设计）</div><div class="feature-detail">顶部 3 大 tab 拆分：<br>① 专线零担（默认, 含完整增值服务）<br>② 整车包车（必选车型 4.2m/6.8m/9.6m/13m + 车厢类型）<br>③ 跨城快递（跨越/德邦/货拉拉 门对门, 无增值服务）<br>v0.7 MVP 沿用 v2.0 现有下单页, v0.7+ 改造</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">专车询价（独立入口）</div><div class="feature-detail">v2.0 已有 / v0.7+ 合并到「整车包车」<br>询价 → 客服回报价 → 下单</div></div>
+
+    <div class="group-label" style="color:var(--shipper)">招投标（MVP 阶段在货主端不暴露）</div>
+    <div class="feature tender-card" data-mode="future" data-tag="v0.8+" id="STender"><div class="feature-title">招投标查看</div><div class="feature-detail">给参考价 + 看进度 + 看投标<br>★ MVP 不做 - 全部走线下：贩厘客服线下拿标书 → 平台后台发标 → 线下通知货主中标</div></div>
+    <div class="feature tender-card" data-mode="future" data-tag="v0.8+" id="STenderChoose"><div class="feature-title">中标确认</div><div class="feature-detail">选中标承运商 + 合同绑定<br>★ MVP 不做 - 线下完成</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.9+"><div class="feature-title">客户自助发标</div><div class="feature-detail">货主直接在线发标</div></div>
+
+    <div class="group-label" style="color:var(--shipper)">评分（v0.7 调整）</div>
+    <div class="feature new07" data-mode="mvp" id="SEval" data-tag="v0.7 改"><div class="feature-title">★ 评价承运商（签收后）</div><div class="feature-detail">签收后 5 星互评<br>3 维度：服务态度 / 准时 / 货品状况<br>注：下单时不展示承运商, 仅签收后评价</div></div>
+    <div class="feature" data-mode="mvp" id="SApproval" data-tag="MVP"><div class="feature-title">业务审批入口</div><div class="feature-detail">改单 / 额外费 / 取消申请确认</div></div>
+    <div class="feature" data-mode="mvp" id="SMsg" data-tag="MVP"><div class="feature-title">我的消息</div><div class="feature-detail">运单 + 审批 + 系统消息</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">投诉 / 反馈中心</div><div class="feature-detail">主动反馈渠道</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">IM 客服</div><div class="feature-detail">运单维度 IM 对话</div></div>
+
+    <div class="group-label" style="color:var(--shipper)">财务对账</div>
+    <div class="feature core" data-mode="mvp" id="S6" data-link="P7"><div class="feature-title">★ 我的对账（MVP 月结）</div><div class="feature-detail">★ MVP: 沿用 v2.0 月结对账三态机<br>(不做在线支付, 不做货款资金代管)<br>已创建→已确认→已付款<br>按月汇总 + 导出 Excel</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">在线支付（中信 + 微信 + 支付宝 三路）</div><div class="feature-detail">v0.8 试用启动时配套上线<br>下单时选支付方式, 试用客户预付</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">中信资金代管（货款）</div><div class="feature-detail">货主预付 → 中信代管账户 → 履约后划拨<br>(注: MVP 已做的中信保证金代管不变, 这里加货款代管)</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">货主确认回单 + T+3 划款</div><div class="feature-detail">回单（电子/纸质）审核通过 → 货主端「确认回单」按钮<br>3 天未操作自动确认 → 划款承运商<br>(MVP 不做, 沿用 v2.0 月结)<br>注：电子回单和纸质回单货主端动作统一为「确认回单」</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整对账 + 发票申请</div><div class="feature-detail">争议处理 / 电子签字</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">SLA 达成报表</div><div class="feature-detail">按月看准点率 / 异常率</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">货主端微信小程序</div><div class="feature-detail">手机随手下单 + 查单</div></div>
+  </div>
+
+  <!-- ③ 承运商端 -->
+  <div class="portal carrier">
+    <div class="portal-header">③ 承运商端 <span class="feature-count" data-count="carrier">·</span></div>
+    <div class="portal-meta">Web · 专线/落地配 · v0.7 关键变化：多网点 + 价格表 + 顺位锁单</div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 独立 TMS（承运商作为完整 TMS 系统）★★</div>
+    <div class="feature new07" data-mode="mvp" id="CIndepOrder" data-tag="v0.7 新"><div class="feature-title">★★ 承运商独立开单</div><div class="feature-detail">承运商接现场订单（不依赖平台派单）<br>沿用 v2.0「三方开单」页面 49 字段 + 补 2（发货单位/收货单位）= 51 字段<br>F1/F4/F7/F9 快捷键沿用<br>★ 80% 业务是现场订单, 这是核心入口</div></div>
+    <div class="feature new07" data-mode="mvp" id="CIndepOrderMgmt" data-tag="v0.7 新"><div class="feature-title">订单管理（外部接口推入）</div><div class="feature-detail">订单列表 + 受理 + 转运单<br>3 态：已下单/已转运单/已作废<br>指派状态独立流转<br>不做手工新建订单</div></div>
+
+    <div class="group-label" data-mode="future">承运商完整 TMS 5 段主流程（v0.7+ 设计）</div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">段1 下单→接单→新建运单</div><div class="feature-detail">外部接口推入 + 三方开单 51 字段<br>已包含在 MVP（沿用 v2.0）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">段2 提货→入库</div><div class="feature-detail">提货管理（按件/重/方分摊）+ 发货库存（在库时长盯滞留单）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">段3 配载→发车→到站</div><div class="feature-detail">配载（含单车毛利）+ 发车（含发车通知）+ 到达卸车（部分卸车）+ 到货库存</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">段4 派送→签收→回单</div><div class="feature-detail">送货管理 + 签收 3 勾选（回单/到付/货款）+ 简化回单（回收/发放）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">段5 对账→结算</div><div class="feature-detail">运单审核 + 结算 + 对账（6 类）+ 货款管理 + 资金流水</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">三种业务模式（落地配重要补充）</div><div class="feature-detail">自家专线全程 + 落地配 Excel 导入 + 落地配跨承运商对接（同系统）<br>签收完成自动回推到上游</div></div>
+
+    <div class="group-label" data-mode="future">承运商完整财务能力 11 模块（v0.7+）</div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">运单审核（两态网关）</div><div class="feature-detail">未审核 → 已审核<br>反审核要求下游先反结算反挂账</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">结算管理（7 类结算单）</div><div class="feature-detail">运单结算 / 干线批次 / 短途批次 / 收付款单 / 客户对账单 / 员工交账单 / 网点对账单</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">收付款申请单（结算前置审批）</div><div class="feature-detail">按费用项可配置 + 多级审批流</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">对账（6 类对账主体）</div><div class="feature-detail">发货客户 / 收货客户 / 承运商 / 承运网点 / 网点 / 员工</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">货款管理（仅线下发放）</div><div class="feature-detail">回收→汇款→到账→发放<br>不做线上发放 + 不做代收换票</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">收银 + 员工交账 + 出纳轧账</div><div class="feature-detail">收银（专职）→ 员工交账 → 出纳轧账</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">异动 / 日常收支 / 资金流水</div><div class="feature-detail">异动（同单 1 次 + 必审）+ 日常收支（报销/收据）+ 资金流水（3 视角）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">账户中心（轻量）</div><div class="feature-detail">网点 × 收支方式 余额展示<br>不做钱包 / 平台账户</div></div>
+
+    <div class="group-label" data-mode="future">★★ 承运商 AI 智能化亮点（v0.8+ 产品差异化核心）</div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">★ NL 自然语义流水模型</div><div class="feature-detail">一个输入框替代复杂表单<br>"客户补 50 送货费 微信已收"→ 系统解析结构化 + 原话保留作审计<br>详情页三段：原话/结构化/凭证<br>★ 产品最核心差异化亮点</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">★ 智能财务风控</div><div class="feature-detail">规则审核（事前阈值）+ 统计审核（z-score 异常检测, 抓舞弊）<br>8 条 SOD 强制规则（基于真实数据反推）<br>关系户折扣 3 层检测（关键词+高频+累积）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">智能配载（重抛比 + 装满率 + 毛利）</div><div class="feature-detail">车型 + 待装运单池<br>双约束（载重 + 容积）下最大化装满率 + 毛利<br>NL 触发"问问助手"按钮</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">三套利润口径并行</div><div class="feature-detail">预计利润（调度）+ 应计利润（老板）+ 实收实付利润（财务）<br>同一组数据 3 个视角</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">经营驾驶舱（OR 国际通用标杆）</div><div class="feature-detail">OR (Operating Ratio) / 单票贡献毛利 / 毛利率 / 净现金流 / 应收账款余额 / 异常审核积压<br>老板看 3-5 个数</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.9+"><div class="feature-title">字典驱动毛利公式</div><div class="feature-detail">车满满 42 行硬编码 → 4 行字典聚合<br>新增费用项不用改公式<br>每项标"是否参与毛利"即可</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">账号 + 接单（MVP 沿用 v2.0 自助入驻）</div>
+    <div class="feature" data-mode="mvp" id="C1"><div class="feature-title">自助入驻 + 实名认证</div><div class="feature-detail">★ MVP: 沿用 v2.0 现状<br>(承运商在网站自助申请 + 上传资质 + 平台审核, 不做试用流程)</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">在线申请试用</div><div class="feature-detail">承运商网站留资 → 销售跟进<br>→ 意向诊断 + 试用配置 → 试用接单</div></div>
+    <div class="feature new07 critical" data-mode="mvp" id="C2" data-link="P5,C4" data-tag="v0.7 改"><div class="feature-title">★★ 接单中心（智能邀约 + 顺位锁单）</div><div class="feature-detail">普通单：第 1 名 5min 未确认 → 第 2 名<br>急单：前 3 名并发, 先到先得<br>填承诺送达时间 (必填)<br>不接 → 计入评分</div></div>
+    <div class="feature" data-mode="mvp" id="C19" data-tag="MVP"><div class="feature-title">接单设置</div><div class="feature-detail">线路偏好 + 价格阈值<br>替代旧抢单偏好</div></div>
+    <div class="feature legacy" data-mode="mvp" style="text-decoration: line-through; opacity: 0.6;"><div class="feature-title">❌ 货源大厅 / 抢单（已废弃）</div><div class="feature-detail">v2.0 抢单逻辑全平台下线<br>v0.7 用智能邀约 + 顺位锁单替代</div></div>
+    <div class="feature legacy" data-mode="future" data-tag="2.0 现有 · v3 迁 PWA"><div class="feature-title">专线桌面客户端</div><div class="feature-detail">Electron 封装<br>v3 改 PWA</div></div>
+    <div class="feature tender-card" data-mode="mvp" id="CTender" data-tag="MVP★★★"><div class="feature-title">招投标投标</div><div class="feature-detail">看可投标书 + 上传 4 类资质<br>报价（按地区拆分）+ 3% 服务费</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">自动接单 + 批量接单</div><div class="feature-detail">基于规则自动接</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7+ 集团重构（2026-06-03 修正）★★</div>
+    <div class="feature new07" data-mode="mvp" id="CGroup" data-link="PCarrierGroup" data-tag="v0.7 改"><div class="feature-title">★★ 总部 = 独立网点 + 集团权限</div><div class="feature-detail">CarrierBranch.is_headquarter=true<br>★ 业务能力同分支（开单/接单/配载/收银）<br>★ 额外有集团管理权限（下钻看分支）<br>每个集团有且仅 1 个总部网点</div></div>
+    <div class="feature new07" data-mode="mvp" id="CBranchView" data-tag="v0.7 改"><div class="feature-title">★ 分支独立运营 + 互不可见</div><div class="feature-detail">分支看不到总部 + 互看不到其他分支<br>货源大厅按 BranchRouteCapability 过滤<br>★ 仅显示本网点能跑的线路</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">集团总览 + 网点筛选下钻</div><div class="feature-detail">总部进集团总览 UI<br>聚合数据 + 按网点筛选<br>能下钻到任一分支视图</div></div>
+    <div class="feature new07" data-mode="mvp" id="CPartner" data-tag="v0.7 新"><div class="feature-title">★ 网点合作管理</div><div class="feature-detail">与其他 Carrier 建合作关系<br>(集团内子公司互合作 / 独立承运商互合作)<br>合作类型：揽件 / 派送 / 干线 / 多式<br>合作规则配置</div></div>
+    <div class="feature new07" data-mode="mvp" id="CInterSettle" data-tag="v0.7 新"><div class="feature-title">★ 网点间互结对账</div><div class="feature-detail">合作的 Carrier 之间按月生成对账单<br>明细 + 汇总 + 导出 Excel<br>★ MVP 仅生成对账单不打款<br>(沿用 MVP 不接资金流原则)</div></div>
+
+    <div class="group-label" data-mode="future" style="color:var(--plus, #D97706)">v0.7+ 专线联盟（2026-06-03 新增）★★★</div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">★★ A 异线代理联盟</div><div class="feature-detail">同城/同园不同线路结盟<br>互送货 + 短驳互拉<br>按吨位单价结算代收/代卸费<br>月底互结冲账</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">★★ B 同线拼车联盟</div><div class="feature-detail">相同路线货量互补<br>★ 计费重量分摊（重抛比）<br>= max(实重, 体积×抛比)<br>解决重货/抛货不公正分摊问题</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">★ 抛比字典管理</div><div class="feature-detail">承运商可维护自己的抛比<br>厢车 333 / 高栏 250 / 小厢 200<br>支持按货品类目特殊化</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">联盟成员 + 价格管理</div><div class="feature-detail">CarrierAlliance + AllianceMembership<br>AllianceProxyPricing（代收/代卸吨单价）<br>AllianceRoute（拼车线路）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.7+"><div class="feature-title">联盟互结对账</div><div class="feature-detail">月底自动算净结算<br>异线代理 + 同线拼车分别汇总<br>对账单导出 + 财务确认</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 我的网点 ★★★</div>
+    <div class="feature new07 critical" data-mode="mvp" id="CBranch" data-tag="v0.7 新"><div class="feature-title">★★★ 多网点管理</div><div class="feature-detail">一家承运商可有多个网点<br>每个网点：省/市/区/镇 + 详细地址 + 经纬度<br>+ 联系人 + 司机 + 车辆<br>派单时按网点能力匹配</div></div>
+    <div class="feature new07 critical" data-mode="mvp" id="CPrice" data-tag="v0.7 新"><div class="feature-title">★★★ 我的价格表</div><div class="feature-detail">按「网点 × 线路 × 重量段 × 体积段」<br>6 重量段 + 6 体积段（None=不承接）<br>送货费 + 免送货门槛 + 起提量<br>时效 + 含税开关 + 税率<br>支持 Excel 批量导入 + 在线编辑</div></div>
+    <div class="feature new07" data-mode="mvp" id="CRoutes" data-tag="v0.7 新"><div class="feature-title">网点-线路能力</div><div class="feature-detail">每个网点维护"我跑哪些线路"<br>含目的省/市/区 + 车型 + 服务能力</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整运力池</div><div class="feature-detail">驾驶证 / 从业资格 + 临期提醒<br>人脸活体 / 司机绩效</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">开放运力池</div><div class="feature-detail">跨承运商共享司机</div></div>
+
+    <div class="group-label new07" data-mode="mvp">v0.7 评分（自见）</div>
+    <div class="feature new07" data-mode="mvp" id="CMyScore" data-tag="v0.7 改"><div class="feature-title">★ 我的综合分</div><div class="feature-detail">6 维显示：线路匹配 25% + 履约稳定 25%<br>+ 成本匹配 20% + 时效 10% + 当前运力 10%<br>+ 服务 5% + 合作 5%<br>S/A/B/C/D 5 级 + 历史趋势</div></div>
+    <div class="feature" data-mode="mvp" id="CEval" data-tag="MVP"><div class="feature-title">★ 评价货主（签收后）</div><div class="feature-detail">5 星 + 3 维度：付款及时/沟通/货品规范</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">运力管理</div>
+    <div class="feature" data-mode="mvp" id="C3" data-link="P3,D2"><div class="feature-title">运力池管理</div><div class="feature-detail">司机 / 车辆 CRUD<br>合同字段（买断/合作/临时）</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">配载与履约</div>
+    <div class="feature critical" data-mode="mvp" id="C4" data-link="D3,D4"><div class="feature-title">★★★ 配载中心</div><div class="feature-detail">提货 + 干线 + 送货 三层批次<br>中转底层留位（无 UI）</div></div>
+    <div class="feature core" data-mode="mvp" id="C5" data-link="D3"><div class="feature-title">★ 批次派司机</div><div class="feature-detail">选司机 + 车辆 + 批次状态机</div></div>
+    <div class="feature" data-mode="mvp" id="C6"><div class="feature-title">批次成本分摊</div><div class="feature-detail">按体积重平均分摊</div></div>
+    <div class="feature" data-mode="mvp" id="C7"><div class="feature-title">运单 / 批次查询</div><div class="feature-detail">节点 / 回单 / 货品照片</div></div>
+    <div class="feature core" data-mode="mvp" id="C8" data-link="H1"><div class="feature-title">★ 回单二维码</div><div class="feature-detail">批量打印信封 PDF</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整 TMS（中转 + 智能配载）</div><div class="feature-detail">动态配载推荐 / 装载率优化</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">审批</div>
+    <div class="feature" data-mode="mvp" id="CApproval" data-tag="MVP"><div class="feature-title">业务审批处理</div><div class="feature-detail">改单响应 / 提交额外费 / 取消单费用核定</div></div>
+    <div class="feature" data-mode="mvp" id="CMsg" data-tag="MVP"><div class="feature-title">我的消息</div><div class="feature-detail">订单 + 审批 + 招投标通知</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">IM 调度</div><div class="feature-detail">与平台客服 + 司机 + 货主</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">财务对账</div>
+    <div class="feature critical" data-mode="mvp" id="C9" data-link="P7,D8,C10"><div class="feature-title">★★★ 对账中心 4 类</div><div class="feature-detail">网点 / 客户 / 承运商 / 司机</div></div>
+    <div class="feature" data-mode="mvp" id="C10" data-link="C9"><div class="feature-title">网点配置</div><div class="feature-detail">用于网点对账聚合</div></div>
+    <div class="feature legacy" data-mode="mvp" id="CWallet"><div class="feature-title">企业钱包（v2.0 沿用, MVP 不动）</div><div class="feature-detail">★ MVP: v2.0 已有功能继续用<br>充值 / 3% 服务费 / 提现<br>v0.7 新设计的钱包流水自动入账 / 自动划款 → v0.8+</div></div>
+    <div class="feature tender-card" data-mode="mvp" id="CBond" data-tag="MVP"><div class="feature-title">保证金管理（中信账户）</div><div class="feature-detail">缴纳/冻结/释放/没收</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整对账 + 实际打款</div><div class="feature-detail">银企直连 / 电子签</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">承运商经营看板</div><div class="feature-detail">车线毛利 / 网点毛利 / 装载率</div></div>
+
+    <div class="group-label" style="color:var(--carrier)">扩展能力</div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">仓管移动端</div><div class="feature-detail">扫码入库/出库/装车复核</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">异常 / 理赔 / 追偿</div><div class="feature-detail">完整异常闭环</div></div>
+  </div>
+
+  <!-- ④ 司机小程序 -->
+  <div class="portal driver">
+    <div class="portal-header">④ 司机小程序 <span class="feature-count" data-count="driver">·</span></div>
+    <div class="portal-meta">微信小程序 · 合作司机 / 外协司机 · v0.7 基本不变</div>
+
+    <div class="group-label" style="color:var(--driver)">账号 + 认证</div>
+    <div class="feature" data-mode="mvp" id="D1"><div class="feature-title">微信授权登录</div><div class="feature-detail">不做 APP</div></div>
+    <div class="feature core" data-mode="mvp" id="D2" data-link="C3"><div class="feature-title">★ 实名认证</div><div class="feature-detail">手机号 + 身份证<br>认证奖励待审（不发放）</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完整资质</div><div class="feature-detail">驾驶证 / 行驶证 / 营运证 / 从业资格 / 保险</div></div>
+
+    <div class="group-label" style="color:var(--driver)">任务执行</div>
+    <div class="feature core" data-mode="mvp" id="D3" data-link="C5"><div class="feature-title">★ 我的批次</div><div class="feature-detail">按提货/干线/送货分类</div></div>
+    <div class="feature critical" data-mode="mvp" id="D4" data-link="C4"><div class="feature-title">★★ 批次详情</div><div class="feature-detail">批次内运单清单</div></div>
+    <div class="feature core" data-mode="mvp" id="D5" data-link="S3"><div class="feature-title">★ 节点上报</div><div class="feature-detail">提货 / 在途 / 签收 + 强制 GPS</div></div>
+    <div class="feature critical" data-mode="mvp" id="D6"><div class="feature-title">★★ 货品照片</div><div class="feature-detail">按运单逐张 + 水印实时合成</div></div>
+    <div class="feature core" data-mode="mvp" id="D7" data-link="P6"><div class="feature-title">★ 回单上传 通道 A</div><div class="feature-detail">司机直传</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">额外费申请</div><div class="feature-detail">压车费等</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">导航 + ETA + 实时位置</div><div class="feature-detail">路线推荐 / 预计到达</div></div>
+
+    <div class="group-label" style="color:var(--driver)">金额展示（MVP 不接真实结算）</div>
+    <div class="feature" data-mode="mvp" id="D8" data-link="C9,P7"><div class="feature-title">我的金额（仅展示）</div><div class="feature-detail">★ MVP: 仅 UI 展示, 不接真实资金流<br>本月累计应得 / 历史累计 / 按单流水<br>不能提现 / 不显示真实账户余额<br>(真实钱包 + 提现走账 → v0.8+)</div></div>
+    <div class="feature" data-mode="mvp" id="D9"><div class="feature-title">我有空状态</div><div class="feature-detail">有任务自动判定为忙</div></div>
+    <div class="feature" data-mode="mvp" id="DMsg" data-tag="MVP"><div class="feature-title">消息中心</div><div class="feature-detail">系统通知 + 新单</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">完税凭证 / 提现 / 收款方式</div><div class="feature-detail">零工平台代付</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">评价记录 / 收入分析</div><div class="feature-detail">客户/平台评价 + 月度收入分析</div></div>
+    <div class="feature" data-mode="future" data-tag="v0.8+"><div class="feature-title">接货市场 + IM</div><div class="feature-detail">承运商发布临时任务</div></div>
+  </div>
+
+</div>
+
+<!-- 外部 H5 -->
+<div class="h5-row">
+  <div>
+    <strong>⑤ 外部 H5（无平台账号）</strong>
+    <div style="font-size:11px;color:var(--muted);">由承运商打印的信封二维码进入</div>
+  </div>
+  <div class="feature core" data-mode="mvp" id="H1" data-link="C8,P6">
+    <div class="feature-title">★ 扫码 H5 上传页（通道 B）</div>
+    <div class="feature-detail">收货人 / 任意拿到二维码的人 → 手机号 + 验证码 → 上传回单</div>
+  </div>
+  <div class="feature" data-mode="future" data-tag="v0.8+">
+    <div class="feature-title">微信授权 + OCR + 电子签</div>
+    <div class="feature-detail">回单 OCR / 电子签</div>
+  </div>
+</div>
+
+<!-- 公共底座 -->
+<div class="infra">
+  <h2>⑥ 公共底座（4 端共享） · v0.7 新增多个核心引擎</h2>
+  <div class="infra-items">
+    <div class="item" data-mode="mvp"><strong>BusinessEvent 事件流</strong> ★★★<br>所有状态变更先写事件再改 status</div>
+    <div class="item new07" data-mode="mvp"><strong>★★ 价格引擎</strong> v0.7 新<br>历史均价 + 缓冲 + 货主等级 + 含税</div>
+    <div class="item new07" data-mode="mvp"><strong>★★ 订单风险评分引擎</strong> v0.7 新<br>8 维风险 + 置信度判定</div>
+    <div class="item new07" data-mode="mvp"><strong>★★★ 智能匹配引擎</strong> v0.7 改<br>多网点距离 + 综合分 + 顺位锁单</div>
+    <div class="item new07" data-mode="mvp"><strong>★★ 三层评分引擎</strong> v0.7 改<br>订单风险 + 货主等级 + 承运商综合分</div>
+    <div class="item new07" data-mode="mvp"><strong>★★ 提货池调度引擎</strong> v0.7 新<br>3 种合并策略 + 路径优化</div>
+    <div class="item" data-mode="mvp"><strong>招投标合规模块</strong><br>3 类模板 + 资质审核 + 中信对接</div>
+    <div class="item" data-mode="mvp"><strong>中信银行资金代管 API</strong><br>保证金代收/冻结/释放/没收</div>
+    <div class="item" data-mode="mvp"><strong>消息中心</strong><br>站内/短信/推送 多通道</div>
+    <div class="item" data-mode="mvp"><strong>OperationLog</strong><br>所有涉钱表改动留痕</div>
+    <div class="item" data-mode="mvp"><strong>金额流水记录</strong> (仅记录)<br>司机/承运商应得金额, 用于对账展示<br>★ MVP 不接真实资金流, 不做钱包走账</div>
+    <div class="item" data-mode="mvp"><strong>Approval</strong><br>3 审批工作流复用</div>
+    <div class="item" data-mode="future"><strong>IM 会话引擎</strong><br>跨端 IM</div>
+    <div class="item" data-mode="future"><strong>反馈引擎</strong><br>意见 / 投诉 / 评价</div>
+    <div class="item" data-mode="future"><strong>SLA 规则引擎</strong><br>线路 / 服务 / 客户时效</div>
+    <div class="item" data-mode="future"><strong>价格 / 费率引擎完整版</strong><br>多维规则 + 毛利预测</div>
+    <div class="item" data-mode="future"><strong>主数据治理</strong><br>客户/地址/收货人/车线去重</div>
+    <div class="item" data-mode="future"><strong>集成中心 API</strong><br>对接 ERP / WMS / GPS</div>
+    <div class="item" data-mode="future"><strong>字段级权限审计</strong><br>成本/利润字段权限</div>
+    <div class="item" data-mode="future"><strong>AI 异常识别 / 智能调度</strong><br>事件流训练</div>
+  </div>
+</div>
+
+<div class="v07-note">
+  <strong>v0.7 vs v0.6 关键变化（讲解时重点说这 6 个）：</strong><br>
+  ① <strong>货主端运费报价页</strong>：不再展示承运商列表（货主下单时不知道承运商），只展示平台报价 + 时效 → 匹配成功后才展示承运商信息<br>
+  ② <strong>承运商端接单中心</strong>：废除抢单 → 智能邀约 + 顺位锁单（普通单 5min / 急单并发 + 决胜规则）<br>
+  ③ <strong>承运商端多网点 + 价格表</strong>：v2.0 价格表升级到"网点 × 线路 × 重量/体积段"3 维矩阵 + 起提量 + 含税开关<br>
+  ④ <strong>三层评分</strong>：订单风险评分 + 货主等级（内部不展示）+ 承运商综合分<br>
+  ⑤ <strong>提货池调度</strong>：承运商自提 vs 平台提货池 + 3 种合并策略（同客户 / 5km 同区域 / 同目的网点）<br>
+  ⑥ <strong>客服代下单</strong>：大客户委托 + Excel 批量导入 → 订单进入货主账户标注「贩厘代下单」
+</div>
+
+<div class="tip">
+  💡 <strong>讲解小贴士</strong>：先切到「完整版」走整个能力地图，然后切到「MVP」讲第一阶段做哪些，重点强调红框 v0.7 卡片 —— 这些是相比 v0.6 重写的派单模型核心。
+</div>
+
+<script>
+  function setView(view) {
+    document.body.dataset.view = view;
+    document.querySelectorAll('.view-banner').forEach(b => b.style.display = 'none');
+    document.getElementById('banner-' + view).style.display = 'block';
+    updateCounts();
+  }
+  document.querySelectorAll('.view-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => setView(btn.dataset.target));
+  });
+  function updateCounts() {
+    const view = document.body.dataset.view;
+    const portals = ['platform', 'shipper', 'carrier', 'driver'];
+    portals.forEach(p => {
+      const portal = document.querySelector('.portal.' + p);
+      const all = portal.querySelectorAll('.feature').length;
+      const mvp = portal.querySelectorAll('.feature[data-mode="mvp"]').length;
+      const count = portal.querySelector('[data-count="' + p + '"]');
+      count.textContent = view === 'mvp' ? mvp : all;
+    });
+    document.getElementById('mvp-count').textContent = document.querySelectorAll('.feature[data-mode="mvp"]').length + ' 功能';
+    document.getElementById('full-count').textContent = document.querySelectorAll('.feature').length + ' 功能';
+  }
+  function highlight(featIds) {
+    document.querySelectorAll('.feature.linked').forEach(el => el.classList.remove('linked'));
+    if (!featIds) return;
+    featIds.split(',').forEach(id => {
+      const el = document.getElementById(id.trim());
+      if (el) el.classList.add('linked');
+    });
+  }
+  document.querySelectorAll('.feature[data-link]').forEach(el => {
+    el.addEventListener('mouseenter', () => highlight((el.id ? el.id + ',' : '') + el.dataset.link));
+    el.addEventListener('mouseleave', () => highlight(null));
+  });
+  document.querySelectorAll('.step[data-feat]').forEach(el => {
+    el.addEventListener('mouseenter', () => highlight(el.dataset.feat));
+    el.addEventListener('mouseleave', () => highlight(null));
+  });
+  setView('mvp');
+</script>
+
+</body>
+</html>

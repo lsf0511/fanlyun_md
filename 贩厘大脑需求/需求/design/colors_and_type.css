@@ -1,0 +1,123 @@
+/* ============================================================
+   贩厘云 TMS · 设计 Token（A 清爽专业方向）
+   colors_and_type.css — 颜色 / 字体 / 间距 / 圆角 / 阴影
+   面向：B 端物流 TMS 后台，高信息密度、操作显性、专业可靠。
+   ============================================================ */
+
+/* 字体 */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap");
+
+:root {
+  /* ---------- 主色：暖橙 scale ---------- */
+  --orange-50:  #FDF3EC;
+  --orange-100: #FBEADF;   /* 主色浅底 / 选中态 / 标签底 */
+  --orange-200: #F7D2B8;
+  --orange-300: #F2B68C;
+  --orange-400: #EC8E55;
+  --orange-500: #E0601E;   /* ★ 主色 / 主按钮填充 / 强调动作 */
+  --orange-600: #C8500F;   /* 主色 hover / 链接强调字 */
+  --orange-700: #A8430E;
+  --orange-800: #87370D;
+  --orange-900: #5E270A;
+
+  /* ---------- 中性灰白（暖中性，参考视频底色） ---------- */
+  --neutral-0:   #FFFFFF;   /* 卡片 / 弹层表面 */
+  --neutral-25:  #FBFBFC;   /* 输入框底 / 表头底 */
+  --neutral-50:  #F4F5F6;   /* 页面背景 */
+  --neutral-100: #EEF0F1;   /* 细分隔线 */
+  --neutral-200: #E8EAEC;   /* 边框 */
+  --neutral-300: #D4D8DC;   /* 输入框边 / 禁用边 */
+  --neutral-400: #9AA0A7;   /* 占位符 / 三级文字 */
+  --neutral-500: #6B7177;
+  --neutral-600: #585E66;   /* 二级文字 */
+  --neutral-700: #3A3F45;
+  --neutral-900: #1C1D1F;   /* 一级文字 */
+
+  /* ---------- 语义色（字 / 底 成对） ---------- */
+  --blue:    #1D6FD6;  --blue-bg:   #E9F1FD;   /* 待处理 / 信息 / 进行前 */
+  --green:   #1F8A4C;  --green-bg:  #E6F4EA;   /* 成功 / 已签收 / 正向 */
+  --red:     #D03A2F;  --red-bg:    #FCE9E7;   /* 异常 / 错误 / 危险 */
+  --purple:  #6D45C9;  --purple-bg: #EFEAFB;   /* 特殊态 / 待提货 / 流程节点 */
+  --yellow:  #9A6B00;  --yellow-bg: #FBF1D6;   /* 待审核 / 提醒 / 超时预警 */
+  --gray-bg: #F0F1F2;                           /* 中性 / 待回 / 未开始 */
+
+  /* ---------- 语义别名（组件直接引用） ---------- */
+  --fg-1: var(--neutral-900);   /* 标题 / 关键数据 */
+  --fg-2: var(--neutral-600);   /* 正文 / 字段值 */
+  --fg-3: var(--neutral-400);   /* 标签 / 辅助说明 / 占位 */
+  --bg-page: var(--neutral-50);
+  --surface: var(--neutral-0);
+  --surface-sunken: var(--neutral-25);
+  --border: var(--neutral-200);
+  --border-soft: var(--neutral-100);
+  --primary: var(--orange-500);
+  --primary-hover: var(--orange-600);
+  --primary-strong: var(--orange-600);  /* 浅底上的橙字，保证对比度 */
+  --primary-tint: var(--orange-100);
+  --focus-ring: 0 0 0 3px var(--orange-100);
+
+  /* ---------- 字体族 ---------- */
+  --font-sans: "Noto Sans SC", "IBM Plex Sans", -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num:  "IBM Plex Sans", "Noto Sans SC", sans-serif;   /* 数字 / 金额 / 运单号，配 tabular-nums */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* ---------- 字号 / 行高（后台密度） ---------- */
+  --text-h1: 22px;   /* 页面主标题 */
+  --text-h2: 18px;   /* 区块 / 卡片标题 */
+  --text-h3: 15px;   /* 小节标题 */
+  --text-base: 14px; /* 正文 / 表格 / 表单（最常用） */
+  --text-sm: 13px;   /* 字段值 / 按钮 */
+  --text-xs: 12.5px; /* 标签 / 表头 / 辅助 */
+  --text-mini: 11px; /* 角标 / 极小说明 */
+  --text-data-lg: 27px; /* 工作台大数字 */
+  --lh-tight: 1.3;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.65;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------- 间距（4 的倍数，后台偏紧凑） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ---------- 圆角 ---------- */
+  --radius-sm: 6px;    /* 按钮 / 输入框 / 标签 */
+  --radius-md: 9px;    /* 卡片 / 面板 */
+  --radius-lg: 16px;   /* 柔性彩色卡（暖性场景） */
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* ---------- 阴影（克制，靠边框分层） ---------- */
+  --shadow-sm: 0 1px 2px rgba(20,24,28,.04);
+  --shadow-md: 0 4px 14px rgba(20,24,28,.06);
+  --shadow-lg: 0 12px 32px rgba(20,24,28,.10);   /* 弹窗 / 抽屉 */
+  --shadow-primary: 0 1px 2px rgba(224,96,30,.25);
+  --shadow-soft-warm: 0 7px 22px rgba(150,100,50,.08);   /* B 暖性柔卡 */
+
+  /* ---------- 控件尺寸（命中区 ≥ 32 桌面 / ≥44 移动） ---------- */
+  --control-h: 34px;       /* 桌面按钮 / 输入框 */
+  --control-h-sm: 28px;    /* 行内操作按钮 */
+  --row-h: 52px;           /* 表格行（舒适） */
+  --row-h-compact: 44px;   /* 表格行（紧凑） */
+  --touch-h: 52px;         /* 移动端主按钮 */
+  --tap-min: 44px;         /* 移动端最小命中区 */
+}
+
+/* ============================================================
+   语义排版类（可直接套用）
+   ============================================================ */
+.ds-h1 { font: var(--weight-semibold) var(--text-h1)/var(--lh-tight) var(--font-sans); color: var(--fg-1); letter-spacing: .2px; }
+.ds-h2 { font: var(--weight-semibold) var(--text-h2)/var(--lh-tight) var(--font-sans); color: var(--fg-1); }
+.ds-h3 { font: var(--weight-semibold) var(--text-h3)/var(--lh-base) var(--font-sans); color: var(--fg-1); }
+.ds-body { font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans); color: var(--fg-2); }
+.ds-label { font: var(--weight-regular) var(--text-xs)/var(--lh-base) var(--font-sans); color: var(--fg-3); }
+.ds-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }  /* 所有金额 / 数量 / 运单号必加 */
+.ds-code { font-family: var(--font-mono); font-size: var(--text-xs); }
